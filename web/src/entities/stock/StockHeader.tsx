@@ -93,7 +93,7 @@ export const StockHeader = async ({ ticker, stock }: StockHeaderProps) => {
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:items-center">
             <h1 className="text-headline font-bold">{stock.name}</h1>
-            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap lg:flex-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap lg:flex-1">
               <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-caption text-muted-foreground">
                 {ticker}
               </span>
@@ -143,7 +143,7 @@ export const StockHeader = async ({ ticker, stock }: StockHeaderProps) => {
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:items-center">
           <h1 className="text-headline font-bold">{stock.name}</h1>
-          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap lg:flex-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap lg:flex-1">
             <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-caption font-mono text-muted-foreground">
               {ticker}
             </span>

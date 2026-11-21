@@ -15,7 +15,7 @@ export const HeaderSkeleton = ({ showRegularClose }: HeaderSkeletonProps) => (
     <div className="flex items-start justify-between gap-2">
       <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:items-center">
         <div className="h-lh w-32 rounded bg-muted text-headline" />
-        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
           {["w-12", "w-10"].map((w) => (
             <div key={w} className="rounded bg-muted py-0.5 text-caption">
               <div className={`h-lh ${w}`} />
@@ -40,15 +40,15 @@ export const HeaderSkeleton = ({ showRegularClose }: HeaderSkeletonProps) => (
           {" "}
         </div>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
         <div className="h-lh w-36 rounded bg-muted text-display" />
         <div className="mb-1 h-lh w-28 rounded bg-muted text-value" />
-        <div className="mb-1.5 basis-full sm:basis-auto">
+        <div className="mt-1 basis-full sm:mt-0 sm:mb-1.5 sm:basis-auto">
           <div className="h-lh w-24 rounded bg-muted text-body-sm" />
         </div>
       </div>
-      {showRegularClose && <div className="mt-1 h-lh w-48 rounded bg-muted text-body-sm" />}
-      <div className="mt-3 flex flex-wrap gap-4 text-body">
+      {showRegularClose && <div className="h-lh w-48 rounded bg-muted text-body-sm sm:mt-2" />}
+      <div className="mt-3 flex flex-wrap gap-x-4 text-body">
         <div className="h-lh w-24 rounded bg-muted" />
         <div className="h-lh w-28 rounded bg-muted" />
         <div className="basis-full sm:basis-auto">

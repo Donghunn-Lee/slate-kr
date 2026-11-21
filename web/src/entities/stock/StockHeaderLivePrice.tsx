@@ -210,15 +210,15 @@ export const StockHeaderLivePrice = ({
             <MarketToggleSkeleton />
           </div>
         )}
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
           <div className="h-lh w-36 animate-pulse rounded bg-muted text-display" />
           <div className="mb-1 h-lh w-28 animate-pulse rounded bg-muted text-value" />
-          <div className="mb-1.5 basis-full sm:basis-auto">
+          <div className="mt-1 basis-full sm:mt-0 sm:mb-1.5 sm:basis-auto">
             <div className="h-lh w-24 animate-pulse rounded bg-muted text-body-sm" />
           </div>
         </div>
         {showRegularClose && (
-          <div className="mt-1 h-lh w-48 animate-pulse rounded bg-muted text-body-sm" />
+          <div className="h-lh w-48 animate-pulse rounded bg-muted text-body-sm sm:mt-2" />
         )}
         <StatsRow stats={stats} />
       </div>
@@ -232,7 +232,7 @@ export const StockHeaderLivePrice = ({
           <MarketToggle value={market} onChange={setMarket} />
         </div>
       )}
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
         <span
           className={cn("text-display font-bold tracking-tight", priceToneClass(displayChange))}
         >
@@ -251,8 +251,9 @@ export const StockHeaderLivePrice = ({
           />
         )}
         {/* 라벨은 sm 미만에서 늘 둘째 줄로 끊는다 — 가격 · 등락 옆에 드는지가 글꼴에 따라 갈려, 자연 줄바꿈이면
-            글꼴 교체 때 줄 수가 바뀐다. */}
-        <span className="mb-1.5 inline-flex basis-full items-center gap-1.5 text-body-sm text-muted-foreground sm:basis-auto">
+            글꼴 교체 때 줄 수가 바뀐다. mb-1.5 는 큰 가격 글자와 밑선을 맞추는 값이라 같은 줄에 놓이는 sm 이상에서만
+            주고, 둘째 줄에서는 mt-1 로 가격 · 등락과 묶음 사이 간격을 벌린다. */}
+        <span className="mt-1 inline-flex basis-full items-center gap-1.5 text-body-sm text-muted-foreground sm:mt-0 sm:mb-1.5 sm:basis-auto">
           {session === "regular" && !isFailedQuote && (
             <span className="inline-block size-1.5 rounded-full bg-live" aria-hidden />
           )}
@@ -271,10 +272,10 @@ export const StockHeaderLivePrice = ({
 // 정규장 종가 줄 — 다음 거래일 등락 기준가가 되는 값. 값이 없으면(15:30 직후 다음 폴링 전 ·
 // 조회 실패) 같은 높이의 빈 줄을 남겨 값이 도착해도 아래 행이 밀리지 않는다.
 const RegularCloseRow = ({ value }: { value: RegularClose | null }) => {
-  if (value === null) return <div className="mt-1 h-lh text-body-sm" />;
+  if (value === null) return <div className="h-lh text-body-sm sm:mt-2" />;
   const { price, change, changeRate } = value;
   return (
-    <div className="mt-1 flex items-baseline gap-1.5 whitespace-nowrap text-body-sm">
+    <div className="flex items-baseline gap-1.5 whitespace-nowrap text-body-sm sm:mt-2">
       <span className="text-muted-foreground">정규장 종가</span>
       <span className={cn("tabular-nums", priceToneClass(change))}>{formatPrice(price)}</span>
       {change !== null && changeRate !== null && (
@@ -289,7 +290,7 @@ const RegularCloseRow = ({ value }: { value: RegularClose | null }) => {
 // 기준일은 sm 미만에서 늘 둘째 줄로 끊는다 — 세 항목이 한 줄에 드는지가 글꼴(웹 글꼴 도착 전 대체 글꼴)에 따라
 // 갈려, 자연 줄바꿈이면 글꼴 교체 때 줄 수가 바뀐다. HeaderSkeleton 과 같은 구조다.
 const StatsRow = ({ stats }: { stats: HeaderStats }) => (
-  <div className="mt-3 flex flex-wrap gap-4 text-body text-muted-foreground">
+  <div className="mt-3 flex flex-wrap gap-x-4 text-body text-muted-foreground">
     <span>거래량 {formatVolume(stats.volume)}</span>
     <span>시가총액 {formatMarketCap(stats.marketCap)}</span>
     <span className="basis-full sm:basis-auto">기준일 {stats.baseDate ?? "-"}</span>
