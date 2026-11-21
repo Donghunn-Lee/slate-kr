@@ -202,7 +202,6 @@ export const StockHeaderLivePrice = ({
 
   // 초기 로드 스켈레톤 — 토글 미노출 종목·NXT 탭. KRX 탭은 initial 값으로 즉시 표시.
   // 아래 최종 마크업과 행 · 간격 · 텍스트 토큰을 같게 둬 응답이 와도 헤더 높이가 그대로다.
-  // 가격 행은 HeaderSkeleton 과 같은 기준(NXT 토글이 있는 정상 종목)으로 sm 미만에서 라벨을 둘째 줄로 끊는다.
   if (session === undefined && !forceInitial) {
     return (
       <div className="mt-4">
@@ -251,7 +250,9 @@ export const StockHeaderLivePrice = ({
             className="mb-1"
           />
         )}
-        <span className="mb-1.5 inline-flex items-center gap-1.5 text-body-sm text-muted-foreground">
+        {/* 라벨은 sm 미만에서 늘 둘째 줄로 끊는다 — 가격 · 등락 옆에 드는지가 글꼴에 따라 갈려, 자연 줄바꿈이면
+            글꼴 교체 때 줄 수가 바뀐다. */}
+        <span className="mb-1.5 inline-flex basis-full items-center gap-1.5 text-body-sm text-muted-foreground sm:basis-auto">
           {session === "regular" && !isFailedQuote && (
             <span className="inline-block size-1.5 rounded-full bg-live" aria-hidden />
           )}
@@ -285,11 +286,13 @@ const RegularCloseRow = ({ value }: { value: RegularClose | null }) => {
 
 // 통계 행 — 스켈레톤 게이트 밖에서도 그린다. SSR·hydration 렌더는 응답을 읽지 않아 저장 행 값으로
 // 같은 행이라 레이아웃 이동·hydration 불일치가 없다.
+// 기준일은 sm 미만에서 늘 둘째 줄로 끊는다 — 세 항목이 한 줄에 드는지가 글꼴(웹 글꼴 도착 전 대체 글꼴)에 따라
+// 갈려, 자연 줄바꿈이면 글꼴 교체 때 줄 수가 바뀐다. HeaderSkeleton 과 같은 구조다.
 const StatsRow = ({ stats }: { stats: HeaderStats }) => (
   <div className="mt-3 flex flex-wrap gap-4 text-body text-muted-foreground">
     <span>거래량 {formatVolume(stats.volume)}</span>
     <span>시가총액 {formatMarketCap(stats.marketCap)}</span>
-    <span>기준일 {stats.baseDate ?? "-"}</span>
+    <span className="basis-full sm:basis-auto">기준일 {stats.baseDate ?? "-"}</span>
   </div>
 );
 

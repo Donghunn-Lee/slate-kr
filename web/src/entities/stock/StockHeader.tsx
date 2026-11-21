@@ -33,6 +33,11 @@ const MarketActionSlot = async ({ status }: MarketActionSlotProps) => {
   return resolved ? <MarketActionBadge status={resolved} /> : null;
 };
 
+// 종목명 행은 글자 폭과 무관하게 줄 구조를 고정한다 — 자연 줄바꿈에 맡기면 웹 글꼴이 늦게 도착해 글자 폭이 줄 때
+// 배지가 윗줄로 올라가며 layout shift 가 난다. sm 미만은 종목명 / 코드 · 시장 / 업종 이하 세 줄, sm ~ lg 는
+// 종목명 · 배지 두 줄, lg 이상은 한 줄이다. sm 미만에서 업종을 따로 내리는 건 코드 · 시장과 한 줄이면 좁은 폭에서
+// 업종명이 대부분 잘려서다. 배지 줄은 sm 이상에서 감기지 않는다 — 폭이 모자라면 업종 배지가 말줄임으로 먼저 줄고,
+// 그래도 모자랄 때만 종목명이 감긴다. HeaderSkeleton 이 같은 구조다.
 export const StockHeader = async ({ ticker, stock }: StockHeaderProps) => {
   // 헤더 진입 시 바로 시작해 promise 로 넘긴다 — 슬롯 안에서 시작하면 아래 DB·DART 대기 뒤로 밀린다.
   // 실패는 조용히 null — 배지 미표시로 폴백. 헤더 자체 렌더는 막지 않는다.
@@ -86,35 +91,42 @@ export const StockHeader = async ({ ticker, stock }: StockHeaderProps) => {
     return (
       <StockPanel noBorder>
         <div className="flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:items-center">
             <h1 className="text-headline font-bold">{stock.name}</h1>
-            <span className="rounded bg-muted px-2 py-0.5 text-caption text-muted-foreground">
-              {ticker}
-            </span>
-            <span className="rounded bg-muted px-2 py-0.5 text-caption text-muted-foreground">
-              {stock.market}
-            </span>
-            {profile?.sectorName && (
-              <span className="rounded bg-muted px-2 py-0.5 text-caption text-muted-foreground">
-                {profile.sectorName}
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap lg:flex-1">
+              <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-caption text-muted-foreground">
+                {ticker}
               </span>
-            )}
-            <Suspense fallback={null}>
-              <MarketActionSlot status={marketAction} />
-            </Suspense>
-            {profile?.homepageUrl && (
-              <a
-                href={profile.homepageUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="홈페이지 새 창에서 열기"
-                className="inline-flex items-center text-muted-foreground hover:text-foreground"
-              >
-                <ExternalLink className="size-3.5" />
-              </a>
-            )}
+              <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-caption text-muted-foreground">
+                {stock.market}
+              </span>
+              <div className="flex min-w-0 basis-full items-center gap-2 sm:basis-auto">
+                {profile?.sectorName && (
+                  <span
+                    title={profile.sectorName}
+                    className="min-w-0 truncate rounded bg-muted px-2 py-0.5 text-caption text-muted-foreground"
+                  >
+                    {profile.sectorName}
+                  </span>
+                )}
+                <Suspense fallback={null}>
+                  <MarketActionSlot status={marketAction} />
+                </Suspense>
+                {profile?.homepageUrl && (
+                  <a
+                    href={profile.homepageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="홈페이지 새 창에서 열기"
+                    className="inline-flex shrink-0 items-center text-muted-foreground hover:text-foreground"
+                  >
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <MemoButton ticker={ticker} name={stock.name} market={stock.market} />
             <WatchlistButton ticker={ticker} name={stock.name} market={stock.market} />
           </div>
@@ -129,35 +141,42 @@ export const StockHeader = async ({ ticker, stock }: StockHeaderProps) => {
   return (
     <StockPanel noBorder>
       <div className="flex items-start justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:items-center">
           <h1 className="text-headline font-bold">{stock.name}</h1>
-          <span className="rounded bg-muted px-2 py-0.5 text-caption font-mono text-muted-foreground">
-            {ticker}
-          </span>
-          <span className="rounded bg-secondary px-2 py-0.5 text-caption text-secondary-foreground">
-            {stock.market}
-          </span>
-          {profile?.sectorName && (
-            <span className="rounded bg-muted px-2 py-0.5 text-caption text-muted-foreground">
-              {profile.sectorName}
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap lg:flex-1">
+            <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-caption font-mono text-muted-foreground">
+              {ticker}
             </span>
-          )}
-          <Suspense fallback={null}>
-            <MarketActionSlot status={marketAction} />
-          </Suspense>
-          {profile?.homepageUrl && (
-            <a
-              href={profile.homepageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="홈페이지 새 창에서 열기"
-              className="inline-flex items-center text-muted-foreground hover:text-foreground"
-            >
-              <ExternalLink className="size-3.5" />
-            </a>
-          )}
+            <span className="shrink-0 rounded bg-secondary px-2 py-0.5 text-caption text-secondary-foreground">
+              {stock.market}
+            </span>
+            <div className="flex min-w-0 basis-full items-center gap-2 sm:basis-auto">
+              {profile?.sectorName && (
+                <span
+                  title={profile.sectorName}
+                  className="min-w-0 truncate rounded bg-muted px-2 py-0.5 text-caption text-muted-foreground"
+                >
+                  {profile.sectorName}
+                </span>
+              )}
+              <Suspense fallback={null}>
+                <MarketActionSlot status={marketAction} />
+              </Suspense>
+              {profile?.homepageUrl && (
+                <a
+                  href={profile.homepageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="홈페이지 새 창에서 열기"
+                  className="inline-flex shrink-0 items-center text-muted-foreground hover:text-foreground"
+                >
+                  <ExternalLink className="size-3.5" />
+                </a>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <MemoButton ticker={ticker} name={stock.name} market={stock.market} />
           <WatchlistButton ticker={ticker} name={stock.name} market={stock.market} />
         </div>
