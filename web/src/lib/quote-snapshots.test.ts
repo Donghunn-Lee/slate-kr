@@ -15,14 +15,14 @@ type Row = Parameters<typeof snapshotToQuote>[0];
 const mkRow = (o: Partial<Row>): Row => ({
   ticker: "005930",
   date: new Date("2026-07-27"),
-  un_close: 255000,
-  un_change: 5500,
-  un_change_rate: 2.2,
-  un_volume: 34_401_475,
-  un_value: 8_671_123_718_750,
+  un_close: 82000,
+  un_change: 2000,
+  un_change_rate: 2.5,
+  un_volume: 10_000_000,
+  un_value: 810_000_000_000,
   nx_eligible: true,
-  nx_close: 255000,
-  nx_volume: 11_105_431,
+  nx_close: 82000,
+  nx_volume: 4_200_000,
   ...o,
 });
 
@@ -31,14 +31,14 @@ describe("snapshotToQuote", () => {
     const q = snapshotToQuote(mkRow({}));
     expect(q).toEqual({
       ticker: "005930",
-      price: 255000,
-      change: 5500,
-      changeRate: 2.2,
+      price: 82000,
+      change: 2000,
+      changeRate: 2.5,
       sign: "up",
       open: 0,
       high: 0,
       low: 0,
-      volume: 34_401_475,
+      volume: 10_000_000,
     });
   });
 
@@ -48,10 +48,10 @@ describe("snapshotToQuote", () => {
     const q = snapshotToQuote(
       mkRow({
         ticker: "035720",
-        un_close: 37050,
-        un_change: 850,
-        un_change_rate: 2.35,
-        un_volume: 1_800_149,
+        un_close: 30450,
+        un_change: 450,
+        un_change_rate: 1.5,
+        un_volume: 2_000_000,
         nx_eligible: false,
         nx_close: null,
         nx_volume: null,
@@ -59,14 +59,14 @@ describe("snapshotToQuote", () => {
     );
     expect(q).toEqual({
       ticker: "035720",
-      price: 37050,
-      change: 850,
-      changeRate: 2.35,
+      price: 30450,
+      change: 450,
+      changeRate: 1.5,
       sign: "up",
       open: 0,
       high: 0,
       low: 0,
-      volume: 1_800_149,
+      volume: 2_000_000,
     });
   });
 
@@ -81,32 +81,32 @@ describe("snapshotToQuote", () => {
 
 describe("snapshotToNxQuote", () => {
   it("NXT + nx_close 有 → nx 축 StockQuote (change 는 전일 종가 대비 재산출)", () => {
-    // UN 최종 체결 250,500(KRX 애프터) vs NX 종가 250,000. 전일 종가 245,000.
+    // UN 최종 체결 51,200(KRX 애프터) vs NX 종가 51,000. 전일 종가 50,000.
     const q = snapshotToNxQuote(
       mkRow({
-        un_close: 250500,
-        un_change: 5500,
-        un_change_rate: 2.24,
-        nx_close: 250000,
-        nx_volume: 11_105_431,
+        un_close: 51200,
+        un_change: 1200,
+        un_change_rate: 2.4,
+        nx_close: 51000,
+        nx_volume: 4_200_000,
       })
     );
     expect(q).toEqual({
       ticker: "005930",
-      price: 250000,
-      change: 5000,
-      changeRate: (5000 / 245000) * 100,
+      price: 51000,
+      change: 1000,
+      changeRate: (1000 / 50000) * 100,
       sign: "up",
       open: 0,
       high: 0,
       low: 0,
-      volume: 11_105_431,
+      volume: 4_200_000,
     });
   });
 
   it("sign: NX 종가 < 전일 종가 → down, = → flat", () => {
-    expect(snapshotToNxQuote(mkRow({ nx_close: 249000 }))?.sign).toBe("down");
-    expect(snapshotToNxQuote(mkRow({ nx_close: 249500 }))?.sign).toBe("flat");
+    expect(snapshotToNxQuote(mkRow({ nx_close: 79500 }))?.sign).toBe("down");
+    expect(snapshotToNxQuote(mkRow({ nx_close: 80000 }))?.sign).toBe("flat");
   });
 
   it("비NXT (nx_eligible=false) → null", () => {
@@ -179,7 +179,7 @@ describe("decideSingleSnapshot", () => {
     const d = decideSingleSnapshot("after_close", row, true, null);
     expect(d.kind).toBe("serve");
     if (d.kind !== "serve") throw new Error();
-    expect(d.quote?.price).toBe(255000);
+    expect(d.quote?.price).toBe(82000);
     expect(d.quote?.open).toBe(0);
   });
 
@@ -187,7 +187,7 @@ describe("decideSingleSnapshot", () => {
     const d = decideSingleSnapshot("closed", mkRow({ nx_eligible: false }), true, null);
     expect(d.kind).toBe("serve");
     if (d.kind !== "serve") throw new Error();
-    expect(d.quote?.price).toBe(255000);
+    expect(d.quote?.price).toBe(82000);
   });
 
   it("대상 세션 + 부분 miss (row 없지만 date 존재) → serve null", () => {
@@ -203,34 +203,34 @@ describe("decideSingleSnapshot", () => {
 
   // market=nxt: UN 최종 체결이 KRX 애프터 쪽이면 un_close ≠ nx_close — NXT 탭은 NX 축.
   describe("market=nxt", () => {
-    const divergedRow = mkRow({ un_close: 250500, un_change: 5500, nx_close: 250000 });
+    const divergedRow = mkRow({ un_close: 51200, un_change: 1200, nx_close: 51000 });
 
     it("NXT + nx_close 有 → nx 축 serve (price=nx_close)", () => {
       const d = decideSingleSnapshot("after_close", divergedRow, true, "nxt");
       expect(d.kind).toBe("serve");
       if (d.kind !== "serve") throw new Error();
-      expect(d.quote?.price).toBe(250000);
-      expect(d.quote?.change).toBe(5000);
-      expect(d.quote?.volume).toBe(11_105_431);
+      expect(d.quote?.price).toBe(51000);
+      expect(d.quote?.change).toBe(1000);
+      expect(d.quote?.volume).toBe(4_200_000);
     });
 
     it("krx / 미지정 은 같은 row 라도 UN 축 유지", () => {
       for (const market of ["krx", null] as const) {
         const d = decideSingleSnapshot("after_close", divergedRow, true, market);
         if (d.kind !== "serve") throw new Error();
-        expect(d.quote?.price).toBe(250500);
+        expect(d.quote?.price).toBe(51200);
       }
     });
 
     it("NXT 인데 nx_close null → UN 축 폴백", () => {
       const d = decideSingleSnapshot(
         "closed",
-        mkRow({ un_close: 250500, nx_close: null }),
+        mkRow({ un_close: 51200, nx_close: null }),
         true,
         "nxt"
       );
       if (d.kind !== "serve") throw new Error();
-      expect(d.quote?.price).toBe(250500);
+      expect(d.quote?.price).toBe(51200);
     });
 
     it("비NXT (nx_eligible=false) → UN 축 (종전과 동일)", () => {
@@ -241,7 +241,7 @@ describe("decideSingleSnapshot", () => {
         "nxt"
       );
       if (d.kind !== "serve") throw new Error();
-      expect(d.quote?.price).toBe(255000);
+      expect(d.quote?.price).toBe(82000);
     });
   });
 });
@@ -271,8 +271,8 @@ describe("decideMultiSnapshot", () => {
     );
     expect(d.kind).toBe("serve");
     if (d.kind !== "serve") throw new Error();
-    expect(d.byTicker["005930"]?.price).toBe(255000);
-    expect(d.byTicker["035720"]?.price).toBe(255000);
+    expect(d.byTicker["005930"]?.price).toBe(82000);
+    expect(d.byTicker["035720"]?.price).toBe(82000);
     expect(d.byTicker["999999"]).toBeNull();
   });
 
