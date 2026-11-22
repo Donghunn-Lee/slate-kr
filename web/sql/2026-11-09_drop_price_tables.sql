@@ -2,7 +2,7 @@
 --
 -- 가격 계열은 web/src/lib/demo/ 생성기가 만든다. 아래 7개 테이블과 stocks.listed_at 은 web · collector ·
 -- workflows 어디서도 읽지 않고, 의존 객체(뷰 · FK · 트리거 · 함수)도 없다.
--- 실행 전 전체 덤프: 저장소 상위 폴더의 slate-kr-backup/slatekr_2026-11-09.dump (pg_dump custom format).
+-- 실행 전 pg_dump(custom format)로 전체 덤프를 떠 두었다.
 -- CASCADE 는 쓰지 않는다 — 의존 객체가 있으면 에러로 트랜잭션 전체가 롤백된다.
 
 BEGIN;
