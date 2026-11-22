@@ -37,7 +37,7 @@ from fetch_stocks import (  # noqa: E402
     plan_sync,
 )
 
-# probe 실측(2026-11-06): 활성 stocks 스팩 70 · corpCode 에만 있는 스팩 183 의 이름 전부.
+# 실측(2026-11-06): 활성 stocks 스팩 70 · corpCode 에만 있는 스팩 183 의 이름 전부.
 # 활성 4종목은 stocks.name 과 corpCode corp_name 이 달라 둘 다 넣었다.
 MEASURED_SPAC_NAMES = """
 디비금융제14호스팩 KB제32호스팩 교보18호스팩 엘에스스팩1호 하나35호스팩 삼성스팩10호 엔에이치스팩32호 비엔케이제3호스팩 삼성스팩11호 KB제33호스팩

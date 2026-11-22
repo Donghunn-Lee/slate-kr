@@ -2,17 +2,17 @@
 `dividends` 테이블에 적재한다.
 
 fetch_financials.py 와 대칭 (엔드포인트·PK 축·incremental 스킵 축만 다름):
-  · 연간 사업보고서 전용 — 분기 배당은 별도 스크립트로 처리.
+  · 연간 사업보고서 전용.
   · incremental key = (ticker, year) — dividends 테이블 PK
     (ticker, year, stock_kind) 중 앞 두 축.
   · 미배당(=all NULL) 도 common 행 하나 저장해 "조회했음"을 표시.
     → 다음 실행에서 skip.
-  · 우선주 응답 행이 있을 때만 preferred 행 저장.
+  · 우선주 dps 가 있을 때만 preferred 행 저장.
 
 CLI:
   --years N        최근 N개 사업연도만 처리 (기본 5).
   --tickers a,b,c  쉼표 구분 ticker 필터.
-  --dry-run        DB 미접속. DART 호출 결과만 stdout.
+  --dry-run        DB 미접속. DART 호출 결과만 로그로 남긴다.
                    corp_code 조회 DB 대신 corpCode.xml 사용 →
                    --tickers 필수 (전체 dry-run 은 의미 없음).
 """
@@ -32,7 +32,6 @@ import requests
 from dotenv import load_dotenv
 
 from db import get_connection
-# get_all_corps: 배당 미공시 종목도 is_financial_filer 규약(비공시 재시도 창 포함) 그대로 준용.
 from fetch_financials import get_all_corps, get_available_reports
 from fetch_stocks import fetch_corp_codes
 from log_setup import setup_logging
@@ -42,7 +41,6 @@ _DB_RETRY_EXC = (psycopg2.OperationalError, psycopg2.InterfaceError)
 
 load_dotenv()
 
-# ── 로깅 설정 (fetch_financials.py 패턴) ─────────────────────
 logger = logging.getLogger(__name__)
 
 DART_API_KEY = os.getenv("DART_API_KEY")
@@ -54,11 +52,9 @@ REPRT_CODE_ANNUAL = "11011"  # 사업보고서 — alotMatter 는 이것만.
 # 그 외 non-000 (010=미등록 키, 011=사용할 수 없는 키, 020=요청 초과,
 # 021=회사 개수 초과, 100/101=파라미터 오류 등) 은 errors 에 합산.
 # → 키 만료·한도 소진 시 silent green (0건 적재·exit 0) 방지.
-# fetch_financials 의 aggregate gate 취지 대칭.
 _BENIGN_STATUS = frozenset({"013"})
 
 # period 내부 루프에서 연속 스킵 시 Neon SSL 타임아웃 방지 목적으로 재연결.
-# fetch_financials.py 의 RECONNECT_EVERY(=500) 대칭.
 RECONNECT_EVERY = 500
 
 # 추출 대상 se 라벨 (공백 제거 후 비교).

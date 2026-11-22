@@ -2,7 +2,7 @@
 
 커버 대상:
   - insert_financial 분기: known non-KRW / 미등록 non-KRW / VALUE_CAP / KRW 통과 / known 통화 미표기
-  - run() 카운터 회계: exit 판정(cap_skip > 0) 시나리오
+  - run() 카운터 회계 규칙의 시뮬레이션(_tally): exit 판정(cap_skip > 0) 시나리오
   - non-KRW 자동 격리: prev_period · decide_non_krw_isolation 게이트 · isolate_non_krw 트랜잭션
     · try_isolate_non_krw 의 상태 갱신
   - main() exit 판정: 종목 목록 조회가 전 period 실패면 exit 1
@@ -108,9 +108,7 @@ class InsertFinancialGateBranchTests(unittest.TestCase):
 
 
 class RunCounterAccountingTests(unittest.TestCase):
-    """run() 내부 카운터 분기가 spec 대로 exit 판정을 유도하는지 검증.
-
-    실제 run() 은 DB·network 의존이 많아 재현이 무거우므로, 게이트 결과 →
+    """실제 run() 은 DB · network 의존이 많아 재현이 무거우므로, 게이트 결과 →
     카운터 매핑 로직 만 fetch_financials.py 의 분기와 동일한 규칙으로 시뮬레이션.
     """
 

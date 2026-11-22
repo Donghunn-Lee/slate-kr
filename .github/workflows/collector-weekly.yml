@@ -9,8 +9,8 @@ jobs:
     # Job-level 단일 캡. step-level timeout은 사용하지 않는다 (step timeout +
     # continue-on-error 조합은 cancelled outcome을 gate가 감지해야 하는 구조인
     # 반면, job timeout은 run 자체를 fail시켜 gate 의존이 없음).
-    # 실측 비피크 ~0.2~0.7h·분기보고서 피크 ~1.6h(8/16).
-    # fetch_stocks ~13분 · fetch_shares ~19분 추가 (2026-11-06 로컬 dry-run 실측).
+    # 실측 비피크 ~0.2~0.7h · 분기보고서 피크 ~1.6h.
+    # fetch_stocks ~13분 · fetch_shares ~19분 추가 (로컬 dry-run 실측).
     # 캡은 피크 대비 여유를 크게 두고 hard limit(6h) 전에 끊기는 값으로 잡는다.
     timeout-minutes: 330  # 분기보고서 마감 피크(2·5·8·11월) 커버, hosted runner 상한 6h 이내
 
@@ -66,8 +66,8 @@ jobs:
           if-no-files-found: ignore
 
       # Gate: silent green 방지. success 가 아닌 모든 outcome(failure·cancelled·
-      # skipped·기타)을 실패로 판정한다. mode/skip 조건이 없으므로 skipped 는
-      # 무조건 비정상(상류 취소 징후) — 조건부 skipped 분기 없이 catch-all 이 맞다.
+      # skipped · 기타)을 실패로 판정한다. skip 조건이 없으므로 skipped 는
+      # 무조건 비정상(상류 취소 징후).
       - name: Aggregate failure gate
         if: always()
         run: |

@@ -23,7 +23,6 @@ _DB_RETRY_EXC = (psycopg2.OperationalError, psycopg2.InterfaceError)
 
 load_dotenv()
 
-# ── 로깅 설정 ──────────────────────────────────────────────
 logger = logging.getLogger(__name__)
 
 DART_API_KEY = os.getenv("DART_API_KEY")
@@ -38,7 +37,7 @@ TARGET_ACCOUNTS = {
     "ifrs-full_EquityAttributableToOwnersOfParent": "total_equity",
     "ifrs-full_Equity": "total_equity",  # OFS 폴백
     "ifrs-full_BasicEarningsLossPerShare": "eps",
-    # bps, dps는 DART에서 직접 제공 안 함 — 별도 처리 필요
+    # bps는 DART에서 직접 제공 안 함
 }
 
 # sj_div 우선순위: 해당 key에 선호 구분이 있으면 그 값을 우선 사용
@@ -98,13 +97,12 @@ _ISOLATE_COLS = (
 NON_KRW_OUT_ROOT = os.path.join(os.path.dirname(__file__), "logs", "non_krw")
 
 # check_unit_suspects Rule(1) 확인 완료 (ticker, year) 쌍.
-# 각 filing 원본이 자기 자신에 충실하다고 확인된 케이스만 등록 — 재발 시
-# WARN 을 억제해 신호 노이즈를 낮춘다. Rule(2) [UNIT_SUSPECT_CAP] 은 부풀림
+# 재발 시 WARN 을 억제해 신호 노이즈를 낮춘다. Rule(2) [UNIT_SUSPECT_CAP] 은 부풀림
 # 잔존 검출이라 성격이 달라 억제 대상 아님.
 CHECKED_UNIT_SUSPECTS = frozenset({
-    ("046390", 2025),  # DART 원본·frmtrm 정합 (원본 충실)
-    ("226330", 2024),  # DART 원본·frmtrm 정합 (원본 충실)
-    ("226330", 2023),  # DART 원본·frmtrm 정합 (원본 충실)
+    ("046390", 2025),  # DART 원본 · frmtrm 정합
+    ("226330", 2024),  # DART 원본 · frmtrm 정합
+    ("226330", 2023),  # DART 원본 · frmtrm 정합
     ("217820", 2022),  # 2022 annual 정정·합병류 재작성 정황, 2021 원 filing 정합
 })
 
@@ -152,7 +150,6 @@ def _eps_fallback(items: list) -> tuple:
     Tier 2: FromContinuingOperations + FromDiscontinuedOperations 합산.
             중단영업 값이 없으면 계속영업 단독 사용.
     Tier 3: account_nm 정규화 후 보통주 기본 EPS 패턴 매칭.
-            공백·희석병기·괄호접미사 정규화로 유형 A/C 모두 대응.
 
     반환: (value: int | None, reason: str)
     """
@@ -337,7 +334,6 @@ def fetch_financial(
 
 
 def get_shares(cursor, ticker: str) -> Optional[int]:
-    """stocks 테이블에서 상장주식수(KRX LIST_SHRS)를 조회한다."""
     cursor.execute("SELECT shares FROM stocks WHERE ticker = %s", (ticker,))
     row = cursor.fetchone()
     if row and row[0] and row[0] > 0:
@@ -358,7 +354,7 @@ def compute_bps(total_equity, shares) -> Optional[Decimal]:
 def plan_bps_sync(rows) -> list[tuple[int, Decimal]]:
     """rows: (id, total_equity, bps, shares). 현재 shares 로 계산한 값과 저장값이 다른 행만.
 
-    bps 는 저장값이라 shares 가 바뀌면(병합·분할·소각, KRX 일일 갱신) 스스로 따라오지 않는다.
+    bps 는 저장값이라 shares 가 바뀌면(병합 · 분할 · 소각) 스스로 따라오지 않는다.
     NULL 은 "다름"에 포함 — 적재 시점에 shares 가 없던 행도 같은 경로로 채운다.
     """
     targets = []
@@ -1031,7 +1027,7 @@ def run(
                     conn, cursor = _reopen(conn, cursor)
             elif result == "gate_skip":
                 # sub-bucket 판정 — insert_financial 는 두 케이스 모두 "gate_skip"
-                # 반환(관측 연속성 유지)이므로 data 플래그로 구분한다.
+                # 반환이므로 data 플래그로 구분한다.
                 if data.get("_non_krw_currency"):
                     applied = False
                     if non_krw_state is not None:
@@ -1212,7 +1208,7 @@ def main():
     except Exception as e:
         logger.warning("[WARN] filer 복귀 보류 — 다음 run 에 맡김: %s", e)
         conn.rollback()
-    # 이번 run 에 shares 없이 적재된 행을 채운다 — shares 변동분은 daily fetch_shares 가 맞춘다.
+    # 이번 run 에 shares 없이 적재된 행을 채운다 — shares 변동분은 fetch_shares 가 맞춘다.
     try:
         logger.info("[BPS_SYNC] %d행 재계산", sync_bps(cursor))
         conn.commit()

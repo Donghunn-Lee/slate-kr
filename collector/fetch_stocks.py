@@ -42,14 +42,13 @@ from log_setup import setup_logging
 
 load_dotenv()
 
-# ── 로깅 설정 ──────────────────────────────────────────────
 logger = logging.getLogger(__name__)
 
 DART_API_KEY = os.getenv("DART_API_KEY")
 
 MARKET_BY_CLS = {"Y": "KOSPI", "K": "KOSDAQ"}
 
-# 실측(2026-11) 스팩 253종목의 이름(KRX 약칭 · DART corp_name)을 전부 잡고 비스팩은 하나도 잡지 않는다.
+# 실측 스팩 253종목의 이름(KRX 약칭 · DART corp_name)을 전부 잡고 비스팩은 하나도 잡지 않는다.
 # '스팩' 포함만 보면 아스팩오일이 걸린다 — 스팩 약칭은 '스팩' 앞뒤에 회차(제N호)가 붙거나 '스팩'으로 끝난다.
 SPAC_NAME_RE = re.compile(r"기업인수목적|스팩제?\d+호|스팩$")
 
