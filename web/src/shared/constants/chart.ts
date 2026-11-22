@@ -14,8 +14,8 @@ import { toKstWallClockSec } from "@/shared/utils/toKstWallClockSec";
 // volume.{up,down} — 하단 histogram 오버레이용. 반투명이 관례이므로 원색 alpha 를 더 낮춘다.
 // {dim,volume}.flat — 시가=종가 봉용. 캔들은 neutralLine 을 쓰고, 파생은 그 rgb 에 같은 테마 up/down 알파.
 // baseline.{top,bottom}Fill{1,2} — intraday 선차트(BaselineSeries) 영역 그라데이션.
-// fill1(진함) → fill2(옅음) 로 baseline 에 가까워질수록 소멸. 렌더 확인 후 알파 미세조정 여지.
-// {top,bottom}FillClear — IndexMiniChart baseline 끝단(완전 투명). 미니 셀 높이에선 fill2 잔색도
+// fill1(진함) → fill2(옅음).
+// {top,bottom}FillClear — IndexMiniChart 가 fill2 대신 쓰는 완전 투명값. 미니 셀 높이에선 fill2 잔색도
 // 면으로 읽혀 0 까지 뺀다.
 // neutralLine / neutralTopFill / neutralBottomFill — baseline 개념 부재 뷰(EOD·주·월 선차트) 용
 // AreaSeries 무채색. IndexMiniChart 의 prevClose 부재 fallback 도 같은 키를 쓴다. 알파 0.18 → 0.02 그라데이션.
@@ -103,7 +103,7 @@ export const INTRADAY_RIGHT_MARGIN_BARS = 10;
 // 해외 지수는 HTS 관례상 START 라벨 유지 → 이 경계를 소비하지 않는다.
 export const INDEX_END_LABEL_BOUNDARIES: readonly string[] = ["153000"];
 
-// 홈 IndexSlate mini 차트가 소비하는 인터벌(분). 값 1개 상수로 유지 — 미니 렌더 결정.
+// 홈 IndexSlate mini 차트가 소비하는 인터벌(분).
 export const INDEX_MINI_INTERVAL_MIN = 1;
 
 // 미니 차트 timeScale.minBarSpacing. fitContent 는 봉 폭을 이 하한으로 클램프한

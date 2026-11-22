@@ -9,8 +9,8 @@ type PriceChangeProps = {
   symbol?: "sign" | "arrow";
   unit?: string;
   size?: "lg" | "sm" | "xs";
-  // 변동폭(위) / 등락률(아래) 2단 세로 스택 렌더. 등락률 괄호 제거.
-  // false(기본): 기존 인라인 "변동폭 (등락률%)" 렌더.
+  // 변동폭(위) / 등락률(아래) 2단 세로 스택 렌더. 등락률 괄호 없음.
+  // false(기본): 인라인 "변동폭 (등락률%)" 렌더.
   stacked?: boolean;
   // 변동폭 소수 자리수 고정 (minimum=maximum). 미지정 시 콤마 포맷만.
   fractionDigits?: number;

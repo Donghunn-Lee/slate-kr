@@ -43,19 +43,17 @@ import { cn } from "@/lib/utils";
 type StockChartTabsProps = {
   ticker: string;
   prices: StockPriceSnapshot[]; // DESC from getDailyPrices
-  // true 면 subscribeOnly 캐시 키를 세션 기본 market 으로 정렬하고,
-  // 당일 뷰 하단에 세션 구간 캡션을 붙인다.
+  // true 면 subscribeOnly 캐시 키를 세션 기본 market 으로 정렬한다.
   nxEligible: boolean | null;
 };
 
-// MA period 상수 (module-level → 리렌더 간 참조 안정, PriceChart config effect 불필요 재실행 방지).
 // bars.length < period 는 PriceChart 내부에서 가드 → 짧은 히스토리는 자연 스킵.
 // week: 13(≈분기)/26(≈반기). 52(≈1년)는 250영업일≈50주 내 렌더 여유가 부족해 제외.
 const DAY_MA_PERIODS: number[] = [5, 20, 60, 120];
 const WEEK_MA_PERIODS: number[] = [13, 26];
 const MONTH_MA_PERIODS: number[] = [6, 12];
 
-// granularity 진입 시 초기 표시 창 — 대략 최근 1년 기준. 프리셋 버튼은 걷어냈고
+// granularity 진입 시 초기 표시 창 — 대략 최근 1년 기준.
 // 이 기본값 + 직접입력 + 휠 역반영으로 barCount 를 조절한다.
 const GRANULARITY_DEFAULT_BARS: Record<Granularity, number> = {
   day: 250,
@@ -83,7 +81,7 @@ const barKstMinuteOfDay = (t: number): number => {
 };
 
 // DESC → ASC ChartBar[]. volume 은 histogram 오버레이용 (StockPriceSnapshot.volume 그대로).
-// basePrice 는 범례 등락 기준 — null 행(9/13 이전·sdpr=0)은 키를 생략해 직전 close 폴백.
+// basePrice 는 범례 등락 기준 — null 행은 키를 생략해 직전 close 폴백.
 export const stockPricesToBars = (prices: StockPriceSnapshot[]): ChartBar[] =>
   [...prices]
     .sort((a, b) => (a.date < b.date ? -1 : 1))
@@ -146,7 +144,7 @@ const snapshotsToBars = (snaps: IndexDailySnapshot[]): ChartBar[] =>
     close: s.close,
   }));
 
-// 차트 탭 고정 높이 — 잠정치, 실물 확인 후 조정 여지. empty/failed 상태 컨테이너도 동일 값 사용.
+// 차트 탭 고정 높이 — empty/failed 상태 컨테이너도 동일 값 사용.
 const CHART_HEIGHT_MOBILE = 320;
 const CHART_HEIGHT_DESKTOP = 450;
 
@@ -183,19 +181,15 @@ export const StockChartTabs = ({ ticker, prices, nxEligible }: StockChartTabsPro
   const calendar = useMarketCalendar();
   const isMobile = useIsMobile();
   const chartHeight = isMobile ? CHART_HEIGHT_MOBILE : CHART_HEIGHT_DESKTOP;
-  // 기본 full/day: 폐장/장전엔 종목 intraday 응답이 완전히 비어 첫인상에 빈 상태를 보게 되므로,
-  // 사용자가 명시적으로 "당일" 선택했을 때만 intraday 로드/폴링. IndexChart(intraday 기본
-  // + silent fallback) 와 정책이 다르지만, 종목 intraday 는 전일 데이터 없이 오늘만 반환하는
-  // endpoint 특성 때문에 fallback 이 무의미 — 예측 가능한 full/day 를 진입 기본으로.
   // seriesKind 는 granularity 전환에도 유지 (사용자 선호 지속).
   const [viewMode, setViewMode] = useState<ViewMode>("full");
   const [granularity, setGranularity] = useState<Granularity>("day");
   const [intradayInterval, setIntradayInterval] = useState<number>(INTRADAY_INTERVAL_DEFAULT);
   const [seriesKind, setSeriesKind] = useState<SeriesKind>("candle");
-  // 표시 봉 개수. null = 전체. 입력·프리셋 공용. PriceChart 가 visibleBars 로 소비 (데이터 slice 없음).
+  // 표시 봉 개수. null = 전체. PriceChart 가 visibleBars 로 소비 (데이터 slice 없음).
   const [barCount, setBarCount] = useState<number | null>(GRANULARITY_DEFAULT_BARS.day);
   // input remount 카운터 — 무효 입력 후 defaultValue 로 원복시키기 위한 key nonce.
-  // 프리셋 클릭 등 barCount 자체 변경은 barCount 값이 key 에 이미 들어 있어 자동 remount.
+  // barCount 자체 변경은 barCount 값이 key 에 이미 들어 있어 자동 remount.
   const [inputRevertNonce, setInputRevertNonce] = useState(0);
   // 툴바 "기본 배율" 버튼 트리거. 증가 시 PriceChart 가 현재 뷰의 초기 range 재적용.
   const [resetKey, setResetKey] = useState(0);
@@ -207,11 +201,11 @@ export const StockChartTabs = ({ ticker, prices, nxEligible }: StockChartTabsPro
     setBarCount(GRANULARITY_DEFAULT_BARS[granularity]);
   }, [granularity]);
 
-  // 헤더 폴링과 동일 queryKey 를 subscribe → 네트워크 추가 0.
+  // 헤더 폴링과 동일 queryKey 를 subscribe.
   // NXT 취급 종목은 헤더가 시장 축으로 캐시를 분리하므로, 기본 market 을 명시 구독한다 —
   // 헤더 탭과 같은 마운트 1회 판정(렌더마다 재계산하면 경계 통과 시 헤더 탭과 갈린다).
   // 사용자가 헤더에서 비기본 탭에 머무는 동안 캐시가 갈라져 live merge 는 잠시 정지 —
-  // 기본 상태 무손실 우선의 감수 갭.
+  // 차트가 따로 폴링하지 않는 대가다.
   const [subscribeMarket] = useState<QuoteMarket | undefined>(() =>
     initialQuoteMarket(nxEligible, new Date(), calendar)
   );
@@ -258,9 +252,6 @@ export const StockChartTabs = ({ ticker, prices, nxEligible }: StockChartTabsPro
     });
   }, [dayBars]);
 
-  // failed 응답은 성공 anchor 봉만 실린 결손본일 수 있다 — 결손 창은 densify fill 로 메워져
-  // 무체결 구간과 구분되지 않으므로 그리지 않고 failed UI 로 보낸다. 직전 정상본이 있으면
-  // 훅이 그것을 유지하므로 여기 도달하는 failed 는 첫 로드·연속 실패뿐.
   // 전송 실패(차단·5xx)는 data 가 없을 때만 failed 로 본다 — 직전 정상본이 있으면 TanStack 이
   // data 를 남기므로 failed 응답의 직전본 유지(keepLastGoodIntraday)와 같은 결과가 된다.
   const intradayFailed = intradayQuery.data?.failed ?? intradayQuery.isError;

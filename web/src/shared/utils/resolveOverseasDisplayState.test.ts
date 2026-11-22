@@ -23,7 +23,7 @@ describe("resolveOverseasDisplayState", () => {
 
   // ── 자정 넘긴 새벽: 전일 마감 체결시각이 아직 잔존 (다음 세션 미개시) ──
   it("SPX 마감 후 KST 새벽: hour 는 여전히 16:00 → closed 유지", () => {
-    // KST 05:00 새벽에도 KIS 응답은 여전히 date=8/18, hour=16:00:00 (ET)
+    // KST 05:00 새벽에도 quote.time 은 여전히 date=8/18, hour=16:00:00 (ET)
     expect(resolveOverseasDisplayState({ date: "20260818", hour: "160000" }, "SPX")).toEqual({
       kind: "closed",
     });

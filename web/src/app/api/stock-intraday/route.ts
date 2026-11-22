@@ -31,8 +31,6 @@ export const GET = async (req: NextRequest) => {
   }
   const ticker = parsedTicker.data;
 
-  // 요청 시작에서 캘린더 1회 로드 (memo). 세션·거래일 산출에 관통.
-  // fetchStockIntradayChart 내부의 시계 함수는 함수 스코프에서 자체 로드 (memo hit).
   const calendar = await getMarketCalendar();
   const now = new Date();
   const session = getKrxSessionState(now, calendar);
@@ -42,8 +40,8 @@ export const GET = async (req: NextRequest) => {
   try {
     await applyDemoFault(req);
     const result = await dedupedFetch(ticker);
-    // null = fetch 실패 (자격/토큰). bars 는 [] 로 정규화해 클라 계약 (bars: ChartBar[])
-    // 유지. anchor 실패는 result.failed 로 — 성공 anchor 봉은 그대로 싣는다.
+    // null = 미등록 ticker. bars 는 [] 로 정규화해 클라 계약 (bars: ChartBar[])
+    // 유지.
     if (result === null) {
       return NextResponse.json({
         bars: [],

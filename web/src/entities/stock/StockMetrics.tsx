@@ -11,7 +11,7 @@ import { StockMetricsFormulaTooltip } from "./StockMetricsFormulaTooltip";
 type MetricItemProps = {
   label: string;
   value: string;
-  // 기대는 조회가 실패해 비었다 — 기준 불일치·적자 등 의도된 숨김의 "—" 와 구분한다.
+  // 조회가 실패해 비었다 — 기준 불일치 · 적자 등 의도된 숨김의 "—" 와 구분한다.
   isFailed?: boolean;
 };
 

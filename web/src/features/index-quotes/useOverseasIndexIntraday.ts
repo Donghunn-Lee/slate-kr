@@ -5,14 +5,13 @@ import { useStaleRefetch } from "@/shared/hooks/useStaleRefetch";
 
 export type OverseasIndexIntradayResponse = {
   quotes: Record<OverseasIntradayCode, IndexIntradaySnapshot[]>;
-  marketOpen: boolean; // US 정규장 여부. 폴링 게이트.
+  marketOpen: boolean;
   // route 완전 fetch 실패 시 해당 코드 true. bars 는 항상 [] 이므로 실패↔정상 empty 구분.
   failed: Record<OverseasIntradayCode, boolean>;
   // 정규장 코드 셀 중 가장 오래된 서버 조립 시각 (epoch ms). 정규장 코드 없음·전체 실패는 null.
   fetchedAt: number | null;
 };
 
-// 국내 60s 보다 완만 — 라이브 자체가 ~15분 지연 피드라 짧은 폴링 이득 없음.
 // route regular TTL(120s) 과 정렬된 값 — stale 응답 판정의 TTL 로도 겸한다.
 const POLL_INTERVAL_MS = 120_000;
 // closed 에서도 느린 cadence 유지 — 개장 전 로드된 held 탭이 세션 개장을 감지해

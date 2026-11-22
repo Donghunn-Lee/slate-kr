@@ -17,7 +17,8 @@ import {
 } from "@/shared/utils/market";
 import type { ChartBar, IndexDailySnapshot, IndexIntradaySnapshot } from "@/shared/types/quote";
 
-// 국내 지수 시세 코드 — index-quotes route 가 이 코드로 현재가를 요청한다. 코드 ↔ 지수의 단일 소스.
+// 국내 지수 시세 코드 — fetchIndexQuote 가 이 표로 코드를 지수에 대응한다. index-quotes route 는 같은 값의
+// 표를 따로 두고 그 코드로 요청하므로 두 표의 값이 다르면 그 지수 현재가가 null 이 된다.
 export const ISCD_BY_INDEX: Record<DomesticIndexCode, string> = {
   KOSPI: "0001",
   KOSDAQ: "1001",

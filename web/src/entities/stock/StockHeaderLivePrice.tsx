@@ -119,7 +119,6 @@ export const StockHeaderLivePrice = ({
   const updatedAtText = dataUpdatedAt ? format(new Date(dataUpdatedAt), "HH:mm:ss") : "";
 
   // quote:null 이 정상 empty(NXT 미지원 등) 인지 조회·전송 실패인지 구분하는 신호.
-  // 세션 라벨은 유지한 채 "일시 지연" 배지만 얹기 위한 축.
   const isFailedQuote = (data?.failed ?? false) || isTransportFailed;
 
   // 토글이 없는 종목은 KRX 축이 사실이므로 "krx" 고정 — computeHeaderLabel 처럼 미지정

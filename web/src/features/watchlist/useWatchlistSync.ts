@@ -22,7 +22,7 @@ const hasSyncMarker = (): boolean =>
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
-// Zod 검증은 서버 측 upsert 경로에서 하고, 클라 로드 경로는 route 응답의 형태만 확인.
+// 스냅샷 Zod 검증은 서버(PUT 바디 · GET 읽기)가 하므로 클라는 응답을 타입 단언만 한다.
 const fetchGet = async (): Promise<WatchlistGetResponse | null> => {
   try {
     const res = await fetch("/api/watchlist", {

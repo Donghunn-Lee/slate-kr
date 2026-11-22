@@ -3,7 +3,7 @@
 export type TradingMarket = "KRX" | "US" | "JP" | "HK" | "CN";
 
 // 시장별 "YYYY-MM-DD" → is_open 매핑. 행 없음 = 미조회 → 정적 폴백 진입 신호.
-// plain object로 유지해 이후 서버→클라 직렬화 시 재작업이 없도록 한다.
+// 서버(layout) → 클라(Providers) props로 직렬화되므로 plain object로 둔다.
 export type MarketCalendar = Readonly<
   Partial<Record<TradingMarket, Readonly<Record<string, boolean>>>>
 >;

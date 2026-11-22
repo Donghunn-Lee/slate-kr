@@ -6,8 +6,6 @@ import { useStaleRefetch } from "@/shared/hooks/useStaleRefetch";
 export type IndexIntradayResponse = {
   quotes: Record<DomesticIndexCode, IndexIntradaySnapshot[]>;
   marketOpen: boolean;
-  // route 가 완전 fetch 실패 시 해당 지수 true. bars 는 항상 [] 로 정규화되므로
-  // 실패↔정상 empty(preopen/휴장) 를 client 에서 구분하는 유일한 신호.
   failed: Record<DomesticIndexCode, boolean>;
   // 정규장 셀 중 가장 오래된 서버 조립 시각 (epoch ms). 정규장 밖·전체 실패는 null.
   fetchedAt: number | null;

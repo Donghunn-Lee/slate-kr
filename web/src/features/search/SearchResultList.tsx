@@ -13,7 +13,7 @@ import { resolveListChange } from "@/shared/utils/resolveListChange";
 import { cn } from "@/lib/utils";
 
 // RankingRow 의 헤더/행 동기화 패턴 차용. 컬럼 수는 검색 도메인(rank·kind 없음)
-// 에 맞춰 재조정. 브레이크포인트는 프로젝트 관례(sm~md 는 데스크톱 갈림 sm 부터).
+// 에 맞춰 재조정.
 const GRID_CLASS = cn(
   "grid items-center gap-3 overflow-hidden sm:gap-2",
   "grid-cols-[minmax(0,1fr)_4.5rem_3.5rem]",

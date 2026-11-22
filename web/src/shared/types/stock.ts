@@ -54,7 +54,7 @@ export type StockPriceSnapshot = {
 export type TickerPriceSummary = {
   ticker: string;
   close: number;
-  // 등락 기준가 — base_price(기준가), 없으면 직전 거래일 종가.
+  // 등락 기준가(전일 정규장 종가). null 이면 change · changePct 도 null.
   basePrice: number | null;
   change: number | null;
   changePct: number | null;
@@ -101,13 +101,14 @@ export type FinancialPeriod = {
   roa: number | null;
   // 배당 (연간만 채움 — 분기 행은 항상 null)
   dps: number | null; // 주당현금배당금(원), 보통주
-  payoutRatio: number | null; // (연결)현금배당성향(%)
-  dividendYield: number | null; // DART 현금배당수익률(%), 결산 시점 시가배당률
+  payoutRatio: number | null; // (연결)현금배당성향 — 소수 비율(0.292 = 29.2%)
+  dividendYield: number | null; // DART 현금배당수익률(결산 시점 시가배당률) — 소수 비율
   // 성장률 (전년 / 전년 동분기 대비, query-time 파생 — 비교 대상 부재·기준값 ≤ 0 이면 null)
   revenueGrowth: number | null;
   operatingProfitGrowth: number | null;
   netIncomeGrowth: number | null;
-  // EPS 가 전제한 주식수(순이익 ÷ EPS)가 현재 상장주식수와 크게 다름 — 병합·분할 등.
+  // EPS 가 전제한 주식수(순이익 ÷ EPS)가 현재 상장주식수와 크게 다르거나(병합 · 분할 등)
+  // 무상증자 권리락일 전에 끝난 기간(BONUS_ISSUE_EX_DATES).
   // true 면 이 기간의 EPS·DPS 를 현재 주가와 조합한 PER·시가배당률을 표시하지 않는다.
   shareBasisMismatch: boolean;
 };

@@ -21,11 +21,10 @@ export const GET = async (req: NextRequest) => {
     )
   ).slice(0, MULTI_QUOTE_LIMIT);
 
-  // 요청 시작에서 캘린더 1회 로드 (memo). 세션·거래일 산출에 관통.
   const calendar = await getMarketCalendar();
   const now = new Date();
   // 세션/marketOpen 은 순수 KST 시계 — 시세 응답 무관. try 밖에서 계산해
-  // catch 경로에서도 그대로 재사용 (초기 로드 스켈레톤 게이트 해소용).
+  // catch 경로에서도 그대로 재사용. 실패 응답에 빠지면 클라 폴링(marketOpen)이 멈추고 개장 전 리셋(preReset)이 꺼진다.
   const session = getKrxSessionState(now, calendar);
   // 폴링 게이트: 활성 세션(regular/after/pre)만 true. after_close는 1회 호출 후 정지.
   const marketOpen = session === "regular" || session === "after" || session === "pre";
@@ -54,7 +53,7 @@ export const GET = async (req: NextRequest) => {
       }
 
       if (!snapshotServed) {
-        // UN(KRX+NXT 통합) 단일 호출. stock-quote route 와 동일 근거.
+        // UN(KRX+NXT 통합) 단일 호출.
         if (
           session === "regular" ||
           session === "after" ||

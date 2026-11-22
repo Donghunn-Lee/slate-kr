@@ -18,7 +18,7 @@ export type StockQuoteResponse = {
   // quoteDate 의 KRX 정규장(15:30) 종가 — 표시 현재가와 같은 날짜 축. 그 날 정규장이 끝나기
   // 전·실패 응답이면 null.
   regularClose: RegularClose | null;
-  // route catch 진입 시 true. quote:null 이 정상 empty(NXT 미지원 등) 인지 실패인지
+  // true = 조회 실패. quote:null 이 정상 empty(NXT 미지원 등) 인지 실패인지
   // 구분하는 신호. StockHeaderLivePrice 가 세션 라벨 유지 + "일시 지연" 배지 판정에 사용.
   failed: boolean;
 };
@@ -44,7 +44,7 @@ export const stockQuoteQueryKey = (ticker: string, market?: QuoteMarket) =>
   ["stock-quote", ticker, market ?? "auto"] as const;
 
 // market.ts 의 isKrxActiveSession 을 클라 시계에 얹은 얇은 어댑터.
-// useStockIntraday(서버 응답 session 을 인자로 넘김)와 동일 술어를 공유.
+// useStockIntraday 와 동일 술어를 공유.
 const isActiveSession = (calendar?: MarketCalendar) =>
   isKrxActiveSession(getKrxSessionState(new Date(), calendar));
 

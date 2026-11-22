@@ -11,7 +11,7 @@ export type DisclosureType = (typeof DisclosureType)[keyof typeof DisclosureType
 
 const EXCHANGE_FILERS = ["코스닥시장본부", "유가증권시장본부"] as const;
 
-// 완전 일치. `코넥스시장`(39건)은 이 집합에 없어 자동 제외 — 의도된 동작.
+// 완전 일치. `코넥스시장`은 이 집합에 없어 자동 제외 — 의도된 동작.
 export const isExchangeFiled = (flrNm: string): boolean =>
   EXCHANGE_FILERS.some((filer) => filer === flrNm);
 

@@ -19,8 +19,6 @@ vi.mock("@/shared/constants/bonusIssueExDates", () => ({
   getBonusIssueExDate: (ticker: string) => (ticker === "BONUS" ? "2025-06-30" : null),
 }));
 
-// computeTtmEps가 실제 참조하는 필드는 year/quarter/eps/shareBasisMismatch뿐.
-// 나머지는 FinancialPeriod 타입 만족용 padding.
 const makeFP = (o: Partial<FinancialPeriod>): FinancialPeriod => ({
   ticker: "TEST",
   year: 2025,

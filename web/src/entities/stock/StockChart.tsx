@@ -12,7 +12,7 @@ import { mergeLiveDayBar } from "@/shared/utils/mergeLiveDayBar";
 import type { ChartBar } from "@/shared/types/quote";
 import type { StockPriceSnapshot } from "@/shared/types/stock";
 
-// 미니차트(종합정보 탭) 고정 높이 — 잠정치, 실물 확인 후 조정 여지.
+// 미니차트(종합정보 탭) 고정 높이.
 const MINI_CHART_HEIGHT_MOBILE = 170;
 const MINI_CHART_HEIGHT_DESKTOP = 300;
 
@@ -26,7 +26,7 @@ type StockChartProps = {
   nxEligible: boolean | null;
 };
 
-// DB는 DESC → 차트는 ASC 필요.
+// getDailyPrices 는 DESC → 차트는 ASC 필요.
 const toBars = (prices: StockPriceSnapshot[]): ChartBar[] =>
   [...prices]
     .sort((a, b) => (a.date < b.date ? -1 : 1))

@@ -41,12 +41,10 @@ export const IndexChipStrip = ({
   const overseasIntradayQuery = useOverseasIndexIntraday();
   const overseasQuotesQuery = useOverseasIndexQuotes();
   const selectedRef = useRef<HTMLButtonElement | null>(null);
-  // 개장 전 창 판정은 클라 시계 축. now=null(SSR·첫 렌더)은 false 로 흘려 hydration 유지.
+  // 개장 전 창 · EOD 폴백 캡션 게이트 — IndexDetailPane 과 같은 규칙.
   const now = useNow();
   const calendar = useMarketCalendar();
   const openingWindow = now !== null && isKrxOpeningWindow(data?.session, now, calendar);
-  // EOD 폴백 캡션은 라이브 소스가 응답한 뒤에만 — 해외는 첫 응답 전에도 SSR 값을 그리므로
-  // 캡션을 무조건 붙이면 로드마다 깜빡인다. 국내는 스켈레톤 게이트로 응답 후에만 셀이 생긴다.
   const overseasAnswered = !overseasQuotesQuery.isPending;
 
   // 초기 마운트 및 selected 변경 시 선택 칩을 가시 영역으로. inline: "nearest" +
@@ -105,9 +103,7 @@ export const IndexChipStrip = ({
           <span className="text-caption font-medium">{INDEX_LABEL[code]}</span>
           <span className="text-caption font-medium text-muted-foreground/80">{meta.overline}</span>
         </div>
-        {/* 스켈레톤은 값 행과 높이(caption 1줄)·display 를 맞춘다. React 가 이 div 를 값 행으로
-            재사용하는데, display 가 바뀌면 박스가 새로 만들어지며 pulse 로 합성된 이전 위치가
-            원점으로 잡혀 큰 layout shift 로 집계된다. */}
+        {/* 스켈레톤은 값 행과 높이(caption 1줄) · display 를 맞춘다 — 이유는 IndexDetailPane 참고. */}
         {showSkeleton ? (
           <div className="flex h-lh w-16 animate-pulse rounded bg-muted text-caption" />
         ) : cell?.live ? (

@@ -28,7 +28,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   /* ── SlateKR semantic tokens (non-conflicting names) ── */
-  /* --color-base removed: "base" collides with Tailwind's text-base font-size utility */
+  /* --color-base 는 두지 않는다 — Tailwind text-base(폰트 크기) 유틸과 이름이 겹친다 */
   --color-elevated: var(--bg-elevated);
   --color-tertiary: var(--text-tertiary);
   --color-subtle: var(--border-subtle);

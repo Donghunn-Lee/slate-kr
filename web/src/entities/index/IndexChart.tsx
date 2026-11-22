@@ -59,13 +59,12 @@ type IndexChartProps = {
   indexCode: IndexCode;
   prices: IndexDailySnapshot[]; // ASC
   interactive?: boolean;
-  // 해외 지수용 daily-only 모드. false 이면 useIndexQuotes/useIndexIntraday
-  // 호출 없이 EOD 만 그린다. viewMode 토글 UI 도 숨긴다.
+  // 해외 지수용 daily-only 모드. false 이면 EOD 만 그린다. viewMode 토글 UI 도 숨긴다.
   intradayEnabled?: boolean;
 };
 
-// fake-UTC 초 → ET 로컬 캘린더 날짜(YYYY-MM-DD). 인코딩 대칭 — Date.UTC 로 위장했으므로
-// getUTC* 가 원래 ET 컴포넌트를 돌려준다.
+// fake-UTC 초 → 거래소 로컬 캘린더 날짜(YYYY-MM-DD). 인코딩 대칭 — Date.UTC 로 위장했으므로
+// getUTC* 가 원래 거래소 로컬 컴포넌트를 돌려준다.
 const fakeUtcSecToLocalDate = (sec: number): string => {
   const d = new Date(sec * 1000);
   const y = d.getUTCFullYear();
@@ -76,7 +75,7 @@ const fakeUtcSecToLocalDate = (sec: number): string => {
 
 // 해외 quote → 일봉 병합 게이트. quote.time.date (거래소 로컬 YYYYMMDD) 를
 // EOD 포맷 (YYYY-MM-DD) 로 변환한 뒤 latestDaily.date 보다 신선할 때만 반환.
-//  · quote 미도착 / time=null(.DJI 등 output2 부재) → undefined (자연 차단)
+//  · quote 미도착 / time=null → undefined (자연 차단)
 //  · latestDaily 없음 / date length 비정상 → undefined
 //  · 변환된 date <= latestDailyDate → undefined (EOD 가 이미 커버 — 이중 삽입 방지)
 // 폐장 후에도 quoteDate > latestDailyDate 인 동안(EOD D+1 도착 전) 마지막 세션 봉 유지 —
@@ -98,7 +97,7 @@ const WEEK_MA_PERIODS: number[] = [13, 26];
 const MONTH_MA_PERIODS: number[] = [6, 12];
 
 // granularity 진입 시 초기 표시 창 — StockChartTabs 와 동일 기준.
-// 프리셋 버튼 없이 기본값 + 직접입력 + 휠 역반영으로 조절.
+// 기본값 + 직접입력 + 휠 역반영으로 조절.
 const GRANULARITY_DEFAULT_BARS: Record<Granularity, number> = {
   day: 250,
   week: 52,
@@ -169,9 +168,6 @@ const snapshotsToBars = (snaps: IndexDailySnapshot[]): ChartBar[] =>
     close: s.close,
   }));
 
-// EOD 일봉 + 실시간 quote 병합은 shared/utils/mergeLiveDayBar 로 이관.
-// 지수/종목 모두 동일 무효-OHL 게이트 + 도지 합성 규칙을 공유한다.
-
 export const IndexChart = ({
   indexCode,
   prices,
@@ -199,7 +195,6 @@ export const IndexChart = ({
     setBarCount(GRANULARITY_DEFAULT_BARS[granularity]);
   }, [granularity]);
 
-  // 홈 IndexSlate 와 캐시 공유 (동시 열림 시 네트워크 중복 제거).
   // 국내/해외 훅을 모두 호출하고 지수 리전에 따라 소비 소스를 선택한다.
   // React Query 가 queryKey 로 dedup 하므로 다른 컴포넌트와 네트워크 중복 없음.
   const isOverseasIntraday = isOverseasIntradayCode(indexCode);
@@ -207,7 +202,7 @@ export const IndexChart = ({
   const domesticIntradayQuery = useIndexIntraday();
   const overseasIntradayQuery = useOverseasIndexIntraday();
   const { data: quotesData } = useIndexQuotes();
-  // 해외 지수 라이브 quote — 8종 전부. 헤더(IndexDetailPane)가 이미 소비 중이라
+  // 해외 지수 라이브 quote. 헤더(IndexDetailPane)가 이미 소비 중이라
   // React Query dedup 로 신규 트래픽 없음.
   const { data: overseasQuotesData } = useOverseasIndexQuotes();
   // 좌측 팬 트리거로만 활성화 — SSR 상한 초과분까지의 전량 이력.
@@ -248,7 +243,7 @@ export const IndexChart = ({
 
   // 오늘 세션 date — 리전별 소스:
   //  · 국내: /api/index-quotes 의 date (서버 기준 KST tradingDate)
-  //  · 해외: 최신 intraday 봉의 ET 캘린더 날짜 (client clock 대신 데이터-파생 —
+  //  · 해외: 최신 intraday 봉의 거래소 로컬 캘린더 날짜 (client clock 대신 데이터-파생 —
   //         feed 개시 지연 시 자동으로 "전일" 로 유지되어 라벨/차트가 정직해진다)
   const overseasLatestDate =
     isOverseasIntraday && rawIntraday && rawIntraday.length > 0
@@ -261,7 +256,7 @@ export const IndexChart = ({
       : undefined;
 
   // 오늘/전일 세션 경계 (fake-UTC epoch). liveDate 미도착 전에는 undefined.
-  // dateToKstStartSec 는 순수 캘린더 산술이라 ET 에도 동일 트릭 재사용.
+  // dateToKstStartSec 는 순수 캘린더 산술이라 거래소 로컬에도 동일 트릭 재사용.
   const todayStartSec = liveDate ? dateToKstStartSec(liveDate) : undefined;
   const prevStartSec = liveDate
     ? dateToKstStartSec(
@@ -292,7 +287,7 @@ export const IndexChart = ({
   const overseasQuote: IndexQuote | null = isOverseasIndex
     ? (overseasQuotesData?.quotes[indexCode as OverseasIndexCode] ?? null)
     : null;
-  // 병합 게이트: quote.time.date > latestDaily.date (converted). time=null(.DJI) 자연 차단.
+  // 병합 게이트: quote.time.date > latestDaily.date (converted). time=null 자연 차단.
   const latestDailyDate = basePrices.length > 0 ? basePrices[basePrices.length - 1].date : null;
   const overseasMergeDate = overseasQuoteMergeDate(overseasQuote, latestDailyDate);
   const overseasLiveQuote: LiveQuoteForMerge | null = overseasQuote
@@ -518,8 +513,7 @@ export const IndexChart = ({
           />
           <ResetViewButton
             onClick={() => {
-              // 봉수를 초기값으로 되돌리지 않으면 PriceChart resetKey effect 가 "현재 barCount"
-              // (=사용자 팬/줌 후 갱신된 값) 로 range 를 재계산 → 시각적 변화 거의 없음.
+              // 봉수도 초기값으로 되돌리는 이유는 StockChartTabs 의 같은 버튼과 동일.
               setBarCount(GRANULARITY_DEFAULT_BARS[granularity]);
               setResetKey((k) => k + 1);
             }}

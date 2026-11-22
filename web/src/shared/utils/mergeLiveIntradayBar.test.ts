@@ -3,8 +3,6 @@ import type { ChartBar } from "@/shared/types/quote";
 import type { LiveQuoteForMerge } from "./mergeLiveDayBar";
 import { mergeLiveIntradayBar } from "./mergeLiveIntradayBar";
 
-// intraday 봉의 time 은 kstToFakeUtcSec 로 인코딩된 number.
-// 값 자체는 unit test 에서 순수 산술만 검증하므로 임의의 epoch sec 로 채운다.
 const bar = (
   time: number,
   ohlc: { open: number; high: number; low: number; close: number },

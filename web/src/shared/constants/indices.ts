@@ -137,7 +137,7 @@ export const OVERSEAS_INDEX_OPEN_LOCAL: Record<OverseasIndexCode, string> = {
 
 // quote 라이브 지연(분). 0 = 실시간, 양수 = 지연 분.
 // live 상태에서 dot(실시간 신호) vs pill 배지(지연) 렌더 결정의 단일 입력.
-// .DJI 는 quote.time 이 항상 null 이라 live 상태로 진입하지 않아 이 매핑을 참조하지 않는다.
+// .DJI 는 quote 가 항상 null 이라 live 상태로 진입하지 않아 이 매핑을 참조하지 않는다.
 export const OVERSEAS_INDEX_DELAY_MIN: Partial<Record<OverseasIndexCode, number>> = {
   SPX: 0,
   COMP: 0,

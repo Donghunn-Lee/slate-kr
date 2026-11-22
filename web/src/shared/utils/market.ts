@@ -104,11 +104,6 @@ export const isKrxAfterMarketOpen = (
   return minutes >= KRX_AFTER_MARKET_START_MINUTES;
 };
 
-// 정규장 개장 전(pre · preopen) 세션 술어. 일봉 today-bar live merge 게이트에 사용.
-// preopen 은 스냅샷 OHL=0 + date 가 전일로 반환되어 mergeLiveDayBar 자체에서 자연 차단되지만
-// 술어에 포함시켜 "정규장 개장 전엔 당일 봉을 얹지 않는다"는 의도를 문서화한다.
-// pre(08:00~08:50) 는 NXT 프리마켓 실봉이 KRX 라벨 일봉 축에 유입되는 것을 명시 차단.
-// regular · after · after_close · closed 는 false 로 당일 봉을 그대로 얹는다. 애프터마켓 정합은 stock-intraday 가 맡는다.
 export const isKrxBeforeMarketOpen = (session: KrxSession | undefined): boolean =>
   session === "pre" || session === "preopen";
 
@@ -167,7 +162,7 @@ const isKrxTradingDay = (yyyyMmDd: string, calendar?: MarketCalendar): boolean =
   return !isKrxHoliday(yyyyMmDd, calendar);
 };
 
-// fromDate 부터 역방향으로 첫 트레이딩 데이. 연휴 최대 14일 백투백까지 안전.
+// 연휴 최대 14일까지 안전.
 const findRecentTradingDay = (fromDate: string, calendar?: MarketCalendar): string => {
   let d = fromDate;
   for (let i = 0; i < 15; i++) {
@@ -228,7 +223,7 @@ const shiftUsDate = shiftKstDate; // 순수 캘린더 산술 — TZ 무관, 재�
 
 // ── 글로벌 해외지수 coarse 세션 ─────────────────
 // US 정규장 마감 + 45분 정산 프린트 버퍼 ~ KST 09:00 은 전 세계 주요 시장(US/EU/아시아)
-// 공통 휴지 구간 → 폴링 중단. 앵커는 US 마감 하나 — 시장별 창은 만들지 않는다.
+// 공통 휴지 구간. 앵커는 US 마감 하나 — 시장별 창은 만들지 않는다.
 // 마감 시장은 생성기가 종가를 돌려주므로 값 표시는 성립.
 // 창 시작이 KST 고정 분이 아닌 이유: US 마감의 KST 환산이 DST 로 05:00 ↔ 06:00 을
 // 오가서, 고정 분은 EST 기간에 마감보다 앞선다.
@@ -269,8 +264,7 @@ export const isOverseasIndexHoliday = (
 // ── 해외 지수별 세션 (거래소 TZ 로컬) ─────────────────
 // DST 는 IANA DB(`OVERSEAS_INDEX_TIMEZONE[code]`) 에 위임하고
 // open/close 는 지수별 상수 테이블(`OVERSEAS_INDEX_OPEN_LOCAL`·`CLOSE_LOCAL`)
-// 을 그대로 읽는다. 휴장 판정은 `isOverseasIndexHoliday` 로 위임 — 캘린더 우선,
-// 미전달 시 시장별 정적 폴백(US NYSE / DE XETRA / JP·HK·CN 없음).
+// 을 그대로 읽는다. 휴장 판정은 `isOverseasIndexHoliday` 로 위임.
 // 점심 휴장은 regular 로 취급 (생성기도 점심 구간에 봉을 만든다).
 
 export type OverseasIndexSessionState = "regular" | "closed";
@@ -325,8 +319,6 @@ export const getOverseasIndexSessionState = (
 };
 
 // 당일 해외 지수 정규장 마감 이후 경과 분(거래소 로컬). 개장 전·주말·휴장일이면 null.
-// 캘린더 행 있음 → is_open 우선. 행 없음 → 시장별 정적 폴백(US NYSE / DE XETRA /
-// JP·HK·CN 폴백 없음). 휴장일 반환값은 주말과 동일 규칙.
 export const minutesSinceOverseasIndexClose = (
   code: OverseasIndexCode,
   now: Date = new Date(),
@@ -367,7 +359,7 @@ const findRecentOverseasTradingDay = (
 // "최근 세션의 거래일" — 국내 `getKrxTradingDate` 와 동일 의미.
 // regular · 마감 후(로컬 자정 전) = 오늘(로컬 캘린더). 그 외(개장 전·주말·휴장)
 // = 어제부터 역방향으로 첫 트레이딩 데이(주말·휴장 skip). 마감 후 당일 유지가 있어야
-// 세션 캐시 키·DB 창 축이 로컬 자정을 세션 경계로 삼는다.
+// 세션 캐시 키가 로컬 자정을 세션 경계로 삼는다.
 export const getOverseasIndexTradingDate = (
   code: OverseasIndexCode,
   now: Date = new Date(),
@@ -379,8 +371,7 @@ export const getOverseasIndexTradingDate = (
   return findRecentOverseasTradingDay(code, shiftUsDate(date, -1), calendar);
 };
 
-// fromDate 직전 트레이딩 데이 (지수별 캘린더). `isOverseasIndexHoliday` 로 시장별
-// 폴백(US NYSE / DE XETRA / JP·HK·CN 폴백 없음) 을 일반화.
+// fromDate 직전 트레이딩 데이 (지수별 캘린더).
 export const getPreviousOverseasIndexTradingDate = (
   code: OverseasIndexCode,
   fromDate: string,

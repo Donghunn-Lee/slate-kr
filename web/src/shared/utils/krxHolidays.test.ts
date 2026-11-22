@@ -21,7 +21,6 @@ describe("isKrxHoliday", () => {
   });
 
   it("캘린더 KRX open (정적 표 휴장일이 실제로는 개장) → false", () => {
-    // 캘린더 값이 정적 표를 이긴다 — collector 데이터가 정본.
     const cal: MarketCalendar = { KRX: { "2026-09-24": true } };
     expect(isKrxHoliday("2026-09-24", cal)).toBe(false);
   });

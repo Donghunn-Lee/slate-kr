@@ -46,16 +46,14 @@ const SECTIONS: {
 export const IndexRail = ({ selected, onSelect, dailyByIndex }: IndexRailProps) => {
   const { data, isLoading } = useIndexQuotes();
   // 해외 intraday 폴링. queryKey 는 DetailPane 과 동일 (["overseas-index-intraday"])
-  // 이라 TanStack Query 가 dedup — Rail 추가로 인한 네트워크 비용 없음.
+  // 이라 TanStack Query 가 dedup.
   const overseasIntradayQuery = useOverseasIndexIntraday();
-  // 해외 quote 폴링 (8종 라이브). DetailPane·홈 IndexChipStrip 과 queryKey 공유 → dedup.
+  // 해외 quote 폴링. DetailPane · IndexChipStrip 과 queryKey 공유 → dedup.
   const overseasQuotesQuery = useOverseasIndexQuotes();
-  // 개장 전 창 판정은 클라 시계 축. now=null(SSR·첫 렌더)은 false 로 흘려 hydration 유지.
+  // 개장 전 창 · EOD 폴백 캡션 게이트 — IndexDetailPane 과 같은 규칙.
   const now = useNow();
   const calendar = useMarketCalendar();
   const openingWindow = now !== null && isKrxOpeningWindow(data?.session, now, calendar);
-  // EOD 폴백 캡션은 라이브 소스가 응답한 뒤에만 — 해외는 첫 응답 전에도 SSR 값을 그리므로
-  // 캡션을 무조건 붙이면 로드마다 깜빡인다. 국내는 스켈레톤 게이트로 응답 후에만 셀이 생긴다.
   const overseasAnswered = !overseasQuotesQuery.isPending;
   // 두 섹션 모두 기본 열림. 사용자가 접으면 그 상태를 유지 — 선택 지수가 있는
   // 섹션을 강제로 다시 열지는 않는다(선택 이동 자체는 하이라이트로 충분).
@@ -86,8 +84,6 @@ export const IndexRail = ({ selected, onSelect, dailyByIndex }: IndexRailProps) 
                 const isDomestic = meta.region === "domestic";
                 const prices = dailyByIndex[code];
                 const latestDaily = prices && prices.length > 0 ? prices[prices.length - 1] : null;
-                // 해외 intraday(SPX/COMP/NDX): 최신 봉이 있으면 live 셀로 승격.
-                // 그 외 해외 지수는 isOverseasIntradayCode=false → 항상 EOD fallback.
                 const overseasBars = isOverseasIntradayCode(code)
                   ? (overseasIntradayQuery.data?.quotes[code] ?? [])
                   : [];
@@ -131,9 +127,7 @@ export const IndexRail = ({ selected, onSelect, dailyByIndex }: IndexRailProps) 
                           {meta.overline}
                         </span>
                       </div>
-                      {/* 스켈레톤은 값 행과 높이(body 1줄)·display 를 맞춘다. React 가 이 div 를 값 행으로
-                          재사용하는데, display 가 바뀌면 박스가 새로 만들어지며 pulse 로 합성된 이전 위치가
-                          원점으로 잡혀 큰 layout shift 로 집계된다. */}
+                      {/* 스켈레톤은 값 행과 높이(body 1줄) · display 를 맞춘다 — 이유는 IndexDetailPane 참고. */}
                       {showSkeleton ? (
                         <div className="flex h-lh w-24 animate-pulse rounded bg-muted text-body" />
                       ) : cell?.live ? (

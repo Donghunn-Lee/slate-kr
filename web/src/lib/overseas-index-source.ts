@@ -23,7 +23,7 @@ export const fetchOverseasIndexIntradayChart = async (
   }));
 };
 
-// 8종 quote 폴링용. .DJI 는 분봉이 없어 time=null 로 돌아온다 — 소비측이 일봉 폴백으로 그린다.
+// quote 폴링용. .DJI 는 분봉이 없어 time=null 로 돌아온다.
 export const fetchOverseasIndexQuote = async (
   code: OverseasIndexCode,
   name: string

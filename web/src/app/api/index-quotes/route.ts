@@ -28,12 +28,9 @@ const KIS_BY_DOMESTIC: Record<DomesticIndexCode, IndexKisCode> = {
 
 // 지수 코드 × session × krxDate 별 unstable_cache 래퍼를 memoize.
 // session·tradingDate 를 key 축에 두어 세션·일 경계에서 자동 miss 를 보장한다.
-// revalidate 는 unstable_cache 래퍼 생성 시 고정되므로 key 에도 넣어 정산 창이 끝나면
-// 다른 래퍼를 쓰게 한다.
+// revalidate 를 key 에 넣는 이유와 fetchedAt 을 캐시 콜백 안에서 캡처하는 이유는 index-intraday route 와 같다.
 // TTL: 활성 세션(regular) 60s / 그 외 3600s (마감 직후 정산 창은 60s).
-// null(조회 실패) 도 그대로 캐시된다 — 실패 시 tag evict 로 정리.
-// 캐시 단위 = 셀 데이터 조립 단위. fetchedAt 을 이 안에서 캡처해야 캐시 히트 시
-// 원 조립 시각이 그대로 유지된다.
+// live: null 도 그대로 캐시된다 — tag evict 로 정리.
 type CachedIndexCell = { live: IndexQuote | null; fetchedAt: number };
 type IndexQuoteFetcher = () => Promise<CachedIndexCell>;
 const quoteFetchers = new Map<string, IndexQuoteFetcher>();
@@ -109,7 +106,6 @@ const resolveCell = (
 };
 
 export const GET = async (req: NextRequest) => {
-  // 요청 시작에서 캘린더 1회 로드 (memo). 세션·거래일·마감 경과·marketOpen 산출에 관통.
   const calendar = await getMarketCalendar();
   const now = new Date();
   const session = getKrxSessionState(now, calendar);
@@ -136,7 +132,7 @@ export const GET = async (req: NextRequest) => {
             live: cached?.live ?? null,
             fallback: pickFallback(code, fallbackResults[i]),
             // 캐시 단위가 reject 된 경우에만 요청 시각으로 대체 — fetchIndexQuote 는
-            // 내부 catch 로 null 을 반환하므로 사실상 도달하지 않는다.
+            // I/O 없는 생성기 계산이라 사실상 도달하지 않는다.
             fetchedAt: cached?.fetchedAt ?? now.getTime(),
           } satisfies IndexCellData,
         ];

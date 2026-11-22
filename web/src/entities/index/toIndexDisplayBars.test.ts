@@ -22,9 +22,9 @@ const snap = (
   ...overrides,
 });
 
-// 서버 fold 결과와 동형인 15:00~15:30 fixture. 각 분마다 close 를 증가시켜
+// 15:00~15:30 fixture. 각 분마다 close 를 증가시켜
 // 리샘플·END 라벨 이동 후 마지막 close 가 후행 bucket 의 마지막 값이 되도록 한다.
-// 15:30 은 fold 결과의 병합 봉 (close 6788.88, vol 7578) 를 그대로 사용.
+// 15:30 은 마감 봉 (close 6788.88, vol 7578).
 const KOSPI_1500_1530_FIXTURE: IndexIntradaySnapshot[] = [
   snap(15, 0, { close: 6810, volume: 100 }),
   snap(15, 1, { close: 6811, volume: 110 }),
@@ -106,9 +106,9 @@ describe("toIndexDisplayBars", () => {
     }
     expect(byTime.has(ts(15, 30))).toBe(true);
     const end1530 = byTime.get(ts(15, 30))!;
-    // close: 마지막 fold 봉 (15:30 하나짜리 버킷) 의 close.
+    // close: 마감 봉 (15:30 하나짜리 버킷) 의 close.
     expect(end1530.close).toBe(6788.88);
-    // vol: 15:25~15:29 버킷 (5봉) + 15:30 버킷 (fold 봉 7578).
+    // vol: 15:25~15:29 버킷 (5봉) + 15:30 버킷 (마감 봉 7578).
     expect(end1530.volume).toBe(sumVolBetween(ts(15, 25), ts(15, 30)) + 7578);
   });
 
@@ -129,7 +129,7 @@ describe("toIndexDisplayBars", () => {
 });
 
 // 해외 지수는 HTS 관례상 START 라벨 유지 — END 시프트 없음.
-// fixture 는 서버 fold 결과와 동형인 START 1분 봉.
+// fixture 는 START 1분 봉.
 const overseasSnap = (
   code: IndexIntradaySnapshot["indexCode"],
   d: number,
@@ -149,10 +149,10 @@ const overseasSnap = (
 });
 
 describe("toIndexDisplayBars — overseas (START 라벨 유지)", () => {
-  // SPX 세션 09:30~16:00 (서버 fold 결과 16:00 이 마지막). 5·15분 버킷은 09:30/16:00 정렬.
+  // SPX 세션 09:30~16:00. 5 · 15분 버킷은 09:30/16:00 정렬.
   const spxFullSession = (): IndexIntradaySnapshot[] => {
     const arr: IndexIntradaySnapshot[] = [];
-    // 09:30 (첫 봉) · 09:31 (중간 샘플) · 15:59 · 16:00 (fold 마감 봉)
+    // 09:30 (첫 봉) · 09:31 (중간 샘플) · 15:59 · 16:00 (생성기 분봉은 15:59 에서 끝난다 — 마감 시각 라벨 확인용)
     arr.push(overseasSnap("SPX", 28, 9, 30, 7700));
     arr.push(overseasSnap("SPX", 28, 9, 31, 7701));
     arr.push(overseasSnap("SPX", 28, 15, 59, 7710));

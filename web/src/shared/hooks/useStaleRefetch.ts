@@ -10,9 +10,8 @@ type UseStaleRefetchParams = {
   refetch: (options?: RefetchOptions) => Promise<unknown>;
 };
 
-// stale 재조회 — 응답 fetchedAt 이 TTL + 여유를 넘기면 3s 뒤 1회 refetch. 응답당 최대 1회:
-// 예약이 실제로 나갔으면 그 결과 응답은 재검증 미완료로 또 stale 이어도 판정하지 않는다
-// (체이닝 차단). 다음 tick 응답부터 다시 판정.
+// stale 재조회 — 응답 fetchedAt 이 TTL + 여유를 넘기면 3s 뒤 1회 refetch. 응답당 최대 1회
+// 규칙은 decideStaleRefetch 참조.
 export const useStaleRefetch = ({
   fetchedAt,
   dataUpdatedAt,

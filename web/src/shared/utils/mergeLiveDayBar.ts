@@ -1,7 +1,7 @@
 import type { ChartBar } from "@/shared/types/quote";
 
 // today-bar 합성용 라이브 quote 필드. IndexQuote/StockQuote 공통 최소 셋.
-// volume 은 종목 quote 만 제공 — 지수 quote 는 undefined.
+// volume 은 종목 · 국내 지수 quote 만 제공 — 해외 지수 quote 는 undefined.
 // basePrice 는 범례 등락 기준가 — 종목 호출부가 price − change(전일 대비 축) 로 채운다.
 // quote 타입엔 없는 이름이라 지수 quote 가 그대로 흘러도 실리지 않는다(직전 close 폴백).
 export type LiveQuoteForMerge = {
@@ -24,7 +24,7 @@ export const isInvalidQuoteOhl = (q: { open: number; high: number; low: number }
 //
 // 무효 quote(OHL=0) 게이트:
 //   - EOD 마지막 봉의 date 가 병합 date 와 같으면 → EOD 유지(무효 quote 로 덮지 않음).
-//     preopen 세션에 index-quote route 가 어제 tradingDate 로 호출되면 무효 quote 가
+//     오프아워 마감 스냅샷(quote-snapshots) quote 를 그대로 병합하면
 //     EOD 마지막 봉을 O=H=L=0 으로 덮어쓴다.
 //   - 새 날짜(오늘 봉이 아직 EOD 에 없음) → 전일 종가로 O=H=L=C 인 도지 봉 forming.
 //     게이트 조건은 비거래일 여부가 아니라 "무효 quote" 다 — 비거래일에도 직전 세션

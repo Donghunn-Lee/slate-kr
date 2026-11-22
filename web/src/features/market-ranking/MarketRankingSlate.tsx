@@ -173,7 +173,7 @@ export const MarketRankingSlate = () => {
           {caption !== null && <div className="text-body-sm text-muted-foreground">{caption}</div>}
         </div>
         <div className="flex items-center gap-3">
-          {/* rows 는 있지만 route 가 부분 실패 — 표시값이 stale 임을 알리는 유일한 신호. */}
+          {/* route 의 failed 응답은 items:[] 라 도달하지 않는 방어 분기 — 행과 failed 가 함께 와도 행을 가리지 않고 표시값이 stale 임을 알린다. */}
           {failed && rows.length > 0 && <StatusBadge label="일시 지연" />}
           <Link
             href={toRankingHref(tabId, market)}

@@ -74,7 +74,8 @@ export const RankingView = ({ initialTabId, initialMarket }: RankingViewProps) =
     [disclosureQuery.data]
   );
 
-  // 부분 실패(failed)는 행이 있으면 표시 유지 + "일시 지연" 배지 — 행이 0일 때만 실패 화면.
+  // route 의 failed 응답은 items:[] 라 실패 화면으로 간다. 행 수 조건은 방어 분기 — 행과 failed 가
+  // 함께 와도 행을 가리지 않고 "일시 지연" 배지만 얹는다.
   const showFailure = !isLoading && (isError || (failed && items.length === 0));
   const showEmpty = !isLoading && !showFailure && items.length === 0;
   const showResults = !isLoading && !showFailure && !showEmpty;

@@ -26,7 +26,7 @@ const ChartTabsSection = async ({ ticker }: { ticker: string }) => {
   let prices: StockPriceSnapshot[] = [];
   let hasError = false;
   try {
-    // 전체 일봉 커버 (실측 max ≈ 3046봉). 사용자는 툴바로 표시 창을 조정.
+    // 전체 일봉 커버 — 이력 시작이 DEMO_HISTORY_START 이후라 4000봉이면 전량. 사용자는 툴바로 표시 창을 조정.
     prices = await getDailyPrices(ticker, 4000);
   } catch {
     hasError = true;

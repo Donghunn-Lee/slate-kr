@@ -69,7 +69,6 @@ export const StockHeader = async ({ ticker, stock }: StockHeaderProps) => {
     profileResult.status === "fulfilled" ? profileResult.value : null;
   // null 은 "판정 불가" — 토글 미노출로 폴백된다. 예외도 동일 처리.
   const nxEligible: boolean | null = nxResult.status === "fulfilled" ? nxResult.value : null;
-  // SELECT to_char 로 문자열 수신하는 최신 거래일. 환경 TZ 와 무관하게 저장 일자 그대로.
   const initialKstDate: string | null =
     kstDateResult.status === "fulfilled" ? kstDateResult.value : null;
   // null 은 시가총액 "-" 폴백. 실패도 동일 처리.

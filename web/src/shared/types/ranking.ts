@@ -18,8 +18,7 @@ export const RANKING_KIND_IDS = [
 // changeSign 은 등락 부호 코드 문자열 (1=상한, 2=상승, 3=보합, 4=하한, 5=하락) — 실시세 API의
 // 코드 체계를 그대로 쓴다.
 // PriceChange 로 넘길 때 up/down/flat 정규화가 필요하면 소비 계층에서 처리한다.
-// market 은 route 계층이 stocks 조회로 채우는 optional 필드. 부재는 stocks 미등록 종목이거나
-// 매핑 조회 실패 — 둘은 route 응답의 marketResolved 로 구분한다. 요청 필터용 Market("all"/"kospi"/"kosdaq") 과
+// market 은 fetchRanking 이 universe 에서 채우고 route 가 stocks 조회로 덮어쓴다. 요청 필터용 Market("all"/"kospi"/"kosdaq") 과
 // 값 도메인이 다르므로 (StockSummary["market"] 는 "KOSPI"/"KOSDAQ") 혼동 방지.
 // marketCap 은 원 단위(tradeValue 관례와 동일) — 현재가 × 상장주식수.
 export type MarketRankingItem = {
@@ -31,8 +30,8 @@ export type MarketRankingItem = {
   changeSign: string;
   rank: number;
   market?: StockSummary["market"];
-  volume?: number; // 누적 거래량(주). 응답에 존재하는 kind 에서만 채워짐.
-  tradeValue?: number; // 누적 거래대금(원). volume-rank 응답에서만 채워짐.
+  volume?: number; // 누적 거래량(주).
+  tradeValue?: number; // 누적 거래대금(원). volume · top-interest 응답에서만 채워짐.
   marketCap?: number; // 시가총액(원). market-cap 응답에서만 채워짐.
   interestCount?: number; // 관심종목 등록 계좌 수. top-interest 응답에서만 채워짐.
 };

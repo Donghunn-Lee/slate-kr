@@ -32,7 +32,7 @@ describe("fetchOverseasIndexIntradayChart", () => {
     const bars = (await fetchOverseasIndexIntradayChart("NI225", now)) ?? [];
     expect(minuteOf(bars[bars.length - 1].time)).toBe(10 * 60 + 45);
     const quote = await fetchOverseasIndexQuote("NI225", "니케이225");
-    // 폴링 quote 는 실제 시각을 쓰므로 같은 시각의 생성기 값으로 대조한다.
+    // 폴링 quote 는 실제 시각을 쓰므로 위 봉과 값을 대조하지 않고 존재만 본다.
     expect(quote?.name).toBe("니케이225");
     expect(quote?.price).toBeGreaterThan(0);
   });

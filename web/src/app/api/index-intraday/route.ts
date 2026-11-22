@@ -66,7 +66,6 @@ const getCachedFetcher = (
 
 // PromiseSettledResult + null 실패 신호를 합쳐서 정규화. null 이면 evict + failed=true.
 // bars 는 항상 배열로 collapse (클라 계약 유지: quotes[code]: IndexIntradaySnapshot[]).
-// failed 는 실패↔정상 empty(preopen/휴장) 를 클라이언트에서 구분하는 신호.
 type IndexResolveResult = {
   bars: IndexIntradaySnapshot[];
   failed: boolean;
@@ -99,7 +98,6 @@ const allFailed = (): Record<DomesticIndexCode, boolean> =>
   >;
 
 export const GET = async (req: NextRequest) => {
-  // 요청 시작에서 캘린더 1회 로드 (memo). 세션·거래일·마감 경과 산출에 관통.
   const calendar = await getMarketCalendar();
   const now = new Date();
   const session = getKrxSessionState(now, calendar);
@@ -124,8 +122,8 @@ export const GET = async (req: NextRequest) => {
       DomesticIndexCode,
       boolean
     >;
-    // 정규장 셀 중 가장 오래된 조립 시각 — 클라 stale 판정 축. 마감 후는 TTL 3600s 라
-    // 판정 대상이 아니므로 null.
+    // 정규장 셀 중 가장 오래된 조립 시각 — 클라 stale 판정 축. 정규장 밖은 null: TTL 3600s 이거나,
+    // 마감 직후 정산 창은 TTL 60s 라도 클라 폴링이 120s 라 정상 tick 도 판정 경계를 넘는다.
     const cellTimes = resolved.flatMap(([, r]) => (r.fetchedAt === null ? [] : [r.fetchedAt]));
     const fetchedAt = marketOpen && cellTimes.length > 0 ? Math.min(...cellTimes) : null;
 

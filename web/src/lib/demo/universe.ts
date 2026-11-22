@@ -11,7 +11,7 @@ import { getKstDateAndMinutes, getPreviousKrxTradingDate } from "@/shared/utils/
 
 // 가상 시세 생성기의 종목 입력(앵커 재무 · 배당 핀 · shares · 이력 시작)을 DB 에서 한 번에 읽어
 // 종목당 프로필 하나로 메모한다. 핀 종목의 프로필은 마지막 핀부터 앵커까지 ~200일 워크를
-// 포함하므로 요청마다 다시 만들지 않는다. 가격 테이블은 읽지 않는다 — 가격은 전부 생성기 산출.
+// 포함하므로 요청마다 다시 만들지 않는다.
 
 export type DemoUniverseEntry = {
   ticker: string;
@@ -109,7 +109,6 @@ const toPins = (ticker: string, rows: readonly YearlyRow[], shares: number | nul
       price: (row.dps as number) / ((row.dart_yield as number) / 100),
     }));
 
-// export 는 테스트용 (fixture 행으로 조립 검증).
 export const buildDemoUniverse = (
   stocks: readonly StockRow[],
   yearly: readonly YearlyRow[],
@@ -192,7 +191,7 @@ export const getDemoEntry = async (ticker: string): Promise<DemoUniverseEntry | 
 
 export const getDemoHistoryStart = (entry: DemoUniverseEntry): string => entry.historyStart;
 
-// EOD 일봉이 존재하는 마지막 거래일. "오늘" 봉은 20:00 애프터마켓 마감 뒤 EOD 적재 시각(20:10)
+// EOD 일봉이 존재하는 마지막 거래일. "오늘" 봉은 20:00 애프터마켓 마감 뒤 EOD 확정 시각(20:10)
 // 부터 존재한다 — 그 전엔 전 거래일까지만. 장중 당일 봉은 클라가 live quote 로 얹는다.
 const EOD_READY_MINUTES = 20 * 60 + 10;
 

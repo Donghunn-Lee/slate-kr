@@ -190,7 +190,7 @@ describe("computeHeaderLabel · NXT 탭", () => {
 });
 
 // live 가 없는 마감 계열은 closedLike 든 조회 실패든 표시 값이 initialPrice — 라벨은 행 날짜만 본다.
-// EOD 미적재 창(15:30~20:12) 은 행이 전일이라 "전일 종가", 적재 뒤엔 20:00 마감 캔들.
+// EOD 미적재 창(15:30~20:10) 은 행이 전일이라 "전일 종가", 적재 뒤엔 20:00 마감 캔들.
 describe("computeHeaderLabel · NXT 탭 · 미지정 경로 · live=null 은 SSR 행 축", () => {
   const sessions: Array<{ session: KrxSession | undefined; openingWindow: boolean }> = [
     { session: "after", openingWindow: false },
@@ -581,7 +581,6 @@ describe("isPreMarketReset — 정규장 개장 전 KRX 기준 0% 리셋 창", (
 });
 
 // 창 안에서 결과를 가르는 축은 탭 하나뿐 — 종목의 live 유무는 술어 인자가 아니다.
-// NXT 상장 종목의 KRX 탭(live 있음)이 리셋에서 빠지던 회귀를 고정한다.
 // live 열은 "이 상황의 종목에 오늘 값이 있는가" 를 명시할 뿐 호출에 들어가지 않는다.
 describe("isPreMarketReset — 창 안 market × live 조합", () => {
   const cases: { name: string; market: QuoteMarket; live: string; expected: boolean }[] = [
@@ -610,7 +609,6 @@ const tabSession = (session: KrxSession | undefined, now: Date): KrxSession =>
   session ?? getKrxSessionState(now);
 
 // KRX 탭 개장 전 창 — 쿼리가 꺼져 서버 세션이 오지 않는 경로.
-// NXT 상장 종목의 KRX 탭이 전일 축(등락 잔존)으로 남던 회귀를 고정한다.
 describe("isPreMarketReset — 응답 없는 KRX 탭의 클라 세션 축 폴백", () => {
   const cases: {
     name: string;

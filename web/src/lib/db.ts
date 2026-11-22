@@ -2,7 +2,7 @@ import { neon } from "@neondatabase/serverless";
 
 const INT8_OID = 20; // bigint
 const NUMERIC_OID = 1700; // numeric / decimal
-// Note: 큰 numeric 값(15자리 초과)이 필요한 컬럼이 추가되면 BigInt 또는 string 유지 검토
+// Number 변환이라 유효숫자 15자리를 넘는 값은 정밀도를 잃는다 — 그런 컬럼은 BigInt 나 string 으로 유지
 
 // fullResults: true 로 컬럼 메타데이터(OID)를 함께 수신
 const sql = neon(process.env.DATABASE_URL!, { fullResults: true });

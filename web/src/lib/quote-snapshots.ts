@@ -53,8 +53,8 @@ export const snapshotToQuote = (row: QuoteSnapshotRow): StockQuote => {
 };
 
 // 순수 변환 — NX 축 (단건 NXT 탭 전용). NXT 미대상·nx_close 부재면 null → 호출측이 UN 축 유지.
-// nx_change 컬럼이 없어 전일 종가(un_close − un_change) 대비로 재산출한다 — NX prdy_vrss 의
-// 기준도 KRX 전일 종가라 산식이 일치.
+// NX 등락도 UN 과 같은 기준가(un_close − un_change = 전일 정규장 종가) 대비로 계산한다 — NX 현재가(quoteAt)의
+// 등락 기준과 같다.
 export const snapshotToNxQuote = (row: QuoteSnapshotRow): StockQuote | null => {
   if (!row.nx_eligible || row.nx_close === null) return null;
   const prevClose = row.un_close - row.un_change;
@@ -76,7 +76,7 @@ export const snapshotToNxQuote = (row: QuoteSnapshotRow): StockQuote | null => {
 export const isSnapshotSession = (session: KrxSession | undefined): boolean =>
   session === "after_close" || session === "closed" || session === "preopen";
 
-// 스냅샷 조회 키 축. 캡처본은 직전 정규장 마감 뒤 20:10 산출물이므로 "마지막 마감일"
+// 스냅샷 조회 키 축. 마감 스냅샷은 정규장 마감일 20:10 부터 생기므로 "마지막 마감일"
 // 이 조회 키다 — 응답 date/tradingDate 가 쓰는 거래일 축(getKrxTradingDate)과 별개.
 export const getSnapshotLookupDate = (now: Date = new Date(), calendar?: MarketCalendar): string =>
   getKrxLastCloseDate(now, calendar);
@@ -84,10 +84,10 @@ export const getSnapshotLookupDate = (now: Date = new Date(), calendar?: MarketC
 // ── 단건 fetch + 결정 ────────────────────────────────────────
 export type SingleSnapshotDecision =
   | { kind: "serve"; quote: StockQuote | null } // hit 또는 부분 miss(= null)
-  | { kind: "fallback" }; // 대상 세션 아님 or date 캡처 실패
+  | { kind: "fallback" }; // 대상 세션 아님 or 조회 키 날짜의 스냅샷 없음
 
-// 순수 결정 함수 (테스트 용). row=undefined + dateExists=true 는 부분 miss.
-// market=nxt 는 NX 축 우선, 없으면 UN 축 그대로 (비NXT 종목은 종전과 동일).
+// 순수 결정 함수. row=undefined + dateExists=true 는 부분 miss.
+// market=nxt 는 NX 축 우선, 없으면 UN 축 그대로.
 export const decideSingleSnapshot = (
   session: KrxSession | undefined,
   row: QuoteSnapshotRow | undefined,
@@ -126,7 +126,7 @@ const buildSnapshotRow = (entry: DemoUniverseEntry, date: string): QuoteSnapshot
   };
 };
 
-// 캡처본은 20:10 산출물 — 조회 키 날짜의 EOD 가 아직 없으면(거래일 20:10 전) 캡처 전.
+// 마감 스냅샷은 20:10 부터 — 조회 키 날짜의 EOD 가 아직 없으면(거래일 20:10 전) 스냅샷 없음.
 const snapshotDateExists = (date: string, now: Date): boolean => date <= getDemoEodDate(now);
 
 export const fetchQuoteSnapshot = async (

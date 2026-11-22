@@ -4,7 +4,7 @@ import type { RankingTabItem } from "./RankingTabStrip";
 export type RankingTabId = "up" | "down" | "volume" | "trade-value" | "market-cap" | "top-interest";
 
 // 요청 payload 를 tab 정의에 co-locate — kind + direction/by 를 여기서 확정해
-// toKind 는 순수 매핑이 된다. UI·URL·hook·href 전부 이 배열만 참조.
+// toRankingKind 는 순수 매핑이 된다. UI · URL · hook · href 전부 이 배열만 참조.
 export type RankingTabDef =
   | { id: "up"; label: string; kind: "fluctuation"; direction: "up" }
   | { id: "down"; label: string; kind: "fluctuation"; direction: "down" }

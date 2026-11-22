@@ -127,7 +127,7 @@ const StatsBlock = ({ stats, isDomestic, volume, volumeAsOf, refDate }: StatsBlo
         </StatCell>
       ))}
       {/* 모바일에선 거래량/기준일 셀 숨김:
-          국내 거래량은 가격 블록 아래 풀 숫자 행으로 이관, 해외 기준일은 헤더
+          국내 거래량은 가격 블록 아래 풀 숫자 행으로 표시, 해외 기준일은 헤더
           referenceLabel 이 이미 노출하므로 중복. sm:contents 로 데스크톱 flex-wrap
           참여를 유지. */}
       {isDomestic ? (
@@ -168,17 +168,16 @@ export const IndexDetailPane = ({
   const prices = dailyByIndex[selected];
   const latestDaily = prices && prices.length > 0 ? prices[prices.length - 1] : null;
 
-  // 해외 intraday 지수(SPX/COMP/NDX): 최신 봉. quote 부재 시 fallback.
   const overseasBars = isOverseasIntraday
     ? (overseasIntradayQuery.data?.quotes[selected as OverseasIntradayCode] ?? [])
     : [];
   const overseasLatestBar = overseasBars.length > 0 ? overseasBars[overseasBars.length - 1] : null;
-  // 해외 quote — 8종 전부 커버. 상세 헤더의 라이브 소스는 quote 우선.
+  // 해외 quote — 상세 헤더의 라이브 소스는 quote 우선.
   const overseasQuote = isDomestic
     ? null
     : (overseasQuotesQuery.data?.quotes[selected as OverseasIndexCode] ?? null);
 
-  // 개장 전 창 판정은 클라 시계 축. now=null(SSR·첫 렌더)은 false.
+  // 개장 전 창 판정은 클라 시계 축. now=null(SSR · 첫 렌더)은 false 로 흘려 hydration 유지.
   const openingWindow = now !== null && isKrxOpeningWindow(data?.session, now, calendar);
 
   // 셀 합성 규칙은 buildIndexCell 참조 (Rail·홈과 공용).
@@ -257,14 +256,12 @@ export const IndexDetailPane = ({
       )
     : { volume: null, asOf: null };
 
-  // 해외 지수 라이브 지연 분 (미실측 = undefined → 중립 표시).
   const overseasDelayMin = !isDomestic
     ? OVERSEAS_INDEX_DELAY_MIN[selected as OverseasIndexCode]
     : undefined;
   const isOverseasLive = overseasState?.kind === "live" && overseasKstTime !== null;
   // dot = 실시간(지연 없음) live 전용. 국내 정규장 or 해외 live && delay 확정 0.
   const showDot = isKrxLive || (isOverseasLive && overseasDelayMin === 0);
-  // 지연 확정된 해외 지수만 pill 배지. 미실측(undefined)·실시간(0)·비 live 는 배지 없음.
   const showDelayBadge = isOverseasLive && overseasDelayMin !== undefined && overseasDelayMin > 0;
   const referenceLabel = isDomestic
     ? now === null

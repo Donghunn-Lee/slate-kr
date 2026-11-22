@@ -102,7 +102,7 @@ export const WatchlistPreview = () => {
 
   if (!mounted) return null;
 
-  // groups 자체 0개(엣지) — 현행 빈 상태 전체 렌더 폴백.
+  // groups 자체 0개(엣지).
   if (sortedGroups.length === 0) {
     return (
       <section>

@@ -57,16 +57,15 @@ const parseKind = (params: URLSearchParams): MarketRankingKind | null => {
   return null;
 };
 
-// marketResolved: stocks 매핑 조회 성공 여부. true 일 때만 market 부재가 "미등록 종목"을 뜻한다.
-// fetchedAt: 조립 시각 (epoch ms). 캐시 안에서 캡처해야 SWR 히트 시 원 조립 시각이 그대로 실려
-// 클라가 stale 응답을 판정할 수 있다.
+// marketResolved: stocks 매핑 조회 성공 여부.
+// fetchedAt: 조립 시각 (epoch ms). 캐시 안에서 캡처하는 이유는 index-intraday route 와 같다.
 type RankingPayload = {
   items: MarketRankingItem[];
   marketResolved: boolean;
   fetchedAt: number;
 };
 
-// DB 조회로 종목별 시장 구분을 매핑. KIS 순위 응답에는 per-row market 이 없다.
+// DB 조회로 종목별 시장 구분을 매핑.
 // 실패는 items 그대로 + marketResolved=false — 순위 응답 실패 계약(failed flag)에는 영향 없음.
 // unstable_cache 내부에서 호출되므로 캐시 hit 시 DB 재조회하지 않는다.
 const enrichWithMarket = async (
@@ -90,7 +89,7 @@ const enrichWithMarket = async (
 };
 
 // fetchRanking 은 discriminated union 반환 — 캐시에는 payload | null 로 축소해 저장.
-// 실패 kind 세부(token/http/business/…) 는 lib 에서 이미 console.error, route/클라이언트는 failed 만 소비.
+// 실패 원인은 lib 에서 이미 console.error, route/클라이언트는 failed 만 소비.
 const runFetch = async (
   kind: MarketRankingKind,
   session: KrxSession
@@ -105,8 +104,6 @@ const cacheTag = (key: string, session: KrxSession): string => `market-ranking-$
 // key × session × krxDate 별 unstable_cache 래퍼 memoize. 활성 세션(regular·after·pre) 60s / 그 외 3600s.
 // 세션이 key 축에 있으므로 시장코드(J/NX) 전환에 별도 무효화가 필요 없다.
 // session + tradingDate 를 key 축으로 넣어 세션·일 경계에서 자동 miss.
-// 이전 open/closed 이분 tag 는 tradingDate 부재로 서버 인스턴스가 다음날까지 살 경우
-// 어제 랭크가 preopen 에 재사용될 여지가 있었다.
 type RankingFetcher = () => Promise<RankingPayload | null>;
 const fetchers = new Map<string, RankingFetcher>();
 
@@ -158,7 +155,6 @@ export const GET = async (req: NextRequest) => {
     );
   }
 
-  // 요청 시작에서 캘린더 1회 로드 (memo). 세션·거래일·marketOpen 산출에 관통.
   const calendar = await getMarketCalendar();
   const now = new Date();
   // 세션/marketOpen 은 순수 KST 시계 — try 밖에서 계산해 catch 경로에도 그대로 얹는다.

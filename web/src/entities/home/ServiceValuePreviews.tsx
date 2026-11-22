@@ -136,7 +136,7 @@ export const PricePreview = ({ play }: PreviewProps) => {
         {/*
           non-scaling-stroke 는 Blink 에서 dasharray 를 화면 픽셀 기준으로 재해석 →
           카드 폭 커지면 실제 path 픽셀 length 를 커버 못해 뒷부분 잘림.
-          non-scaling-stroke 제거 + pathLength=1 정규화로 폭 무관 완전 draw 보장.
+          non-scaling-stroke 를 쓰지 않고 pathLength=1 정규화로 폭 무관 완전 draw 보장.
         */}
         <path
           d={SPARKLINE_PATH}

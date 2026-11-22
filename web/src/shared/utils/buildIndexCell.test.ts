@@ -187,8 +187,7 @@ describe("buildIndexCell", () => {
   });
 
   it("국내 · 이른 preopen + live+fallback → 등락은 fallback, 가격은 live 유지", () => {
-    // 이른 preopen 의 KIS live 는 전일 종가를 가격으로, 등락은 0/0.00% 로 반환.
-    // 사용자에게 유용한 값은 "직전 세션 실등락" — buildIndexCell 이 fallback 등락으로 스왑.
+    // live 등락 0 은 실제 입력이 아닌 가정값 — fallback 등락과 달라야 스왑이 드러난다.
     const dc: IndexCellData = {
       live: domesticCell({ price: 2800, change: 0, changeRate: 0, sign: "flat" }).live,
       fallback: {

@@ -9,7 +9,7 @@ import type { IndexDailySnapshot } from "@/shared/types/quote";
 export const dynamic = "force-dynamic";
 
 // 지수 1종의 전량 일봉을 서빙. 지수 코드 별 unstable_cache 래퍼 memoize —
-// SSR ISR(3600s) 와 동일 revalidate.
+// 일봉은 거래일 1회 바뀌므로 revalidate 3600s.
 type Fetcher = () => Promise<IndexDailySnapshot[]>;
 const fetchers = new Map<IndexCode, Fetcher>();
 

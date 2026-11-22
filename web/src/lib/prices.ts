@@ -144,7 +144,7 @@ export const getPricesForStats = async (ticker: string): Promise<StockPriceSnaps
 };
 
 // 계산에 필요한 최소 필드만 요구 — 지수(IndexDailySnapshot) 등 다른 도메인 시계열도
-// 구조적으로 그대로 투입 가능. 종목 호출부는 StockPriceSnapshot 이 상위 타입이므로 무영향.
+// 구조적으로 그대로 투입 가능.
 export type PriceStatsInput = Pick<StockPriceSnapshot, "date" | "high" | "low" | "close">;
 
 export const getPriceStats = (prices: PriceStatsInput[]): PriceStats => {
@@ -168,7 +168,7 @@ export const getPriceStats = (prices: PriceStatsInput[]): PriceStats => {
   const cutoff3M = format(subMonths(lastDate, 3), "yyyy-MM-dd");
   const cutoff1Y = format(subYears(lastDate, 1), "yyyy-MM-dd");
 
-  // 52주 극값은 fetch 창(종목 13개월 / 지수 최대 1000일)이 아닌 실제 365일 창에서만 산출.
+  // 52주 극값은 fetch 창(종목 13개월 / 지수 INDEX_DAILY_SSR_LIMIT 행)이 아닌 실제 365일 창에서만 산출.
   // cutoff 는 오늘이 아니라 마지막 봉 date 기준 (결정적·테스트 용이).
   const range52wSource = prices.filter((p) => p.date >= cutoff1Y);
   const high52 = Math.max(...range52wSource.map((p) => p.high));

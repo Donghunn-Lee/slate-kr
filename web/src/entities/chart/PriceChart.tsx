@@ -63,14 +63,13 @@ type PriceChartProps = {
   // legend 의 거래량(거) 필드도 이 플래그를 따른다 — pane 을 뺀 차트(SPX·NDX 등 거래량
   // 미제공 지수) 에서 데이터의 volume=0 이 legend 로 새지 않게.
   showVolume?: boolean;
-  // SMA 오버레이 period 목록. 컨테이너에서 module-level 상수 등 안정 참조로 주입.
+  // SMA 오버레이 period 목록.
   // bars.length < period 인 항목은 자동 스킵. 팔레트는 index 로 매핑(4색 modulo 순환).
   maPeriods?: number[];
   // 좌상단 OHLC(+Vol) legend. crosshair 이동 시 해당 봉 값, 미호버 시 최신 봉 값으로 갱신.
   // ref 로 DOM 직접 갱신 → crosshair 콜백에서 setState 리렌더 없음.
   showLegend?: boolean;
   // 메인 시리즈 종류. "candle" — CandlestickSeries(OHLC). "line" — close 기반 선/영역 시리즈.
-  // 기본 "candle" — 기존 호출부(지수·미니차트) 변경 없이 캔들 유지.
   seriesKind?: "candle" | "line";
   // 선차트 기준선 가격. seriesKind==="line" 일 때만 BaselineSeries(위=up/아래=down 2색) 로 전환.
   // 미제공 시 AreaSeries 무채색 fallback. 값 변경은 시리즈 재생성 없이 applyOptions 로 반영.
@@ -191,8 +190,7 @@ export const PriceChart = ({
   // 현재 살아있는 차트에 대한 visible-range 적용 함수. config effect 가 chart 재생성마다 새로 셋업.
   // 다른 effect 에서 호출할 수 있도록 ref 로 노출.
   const applyRangeRef = useRef<((n: number | null | undefined) => void) | null>(null);
-  // intraday auto-range 적용 함수 — applyingRangeRef 로 감싸 subscribe 콜백이 programmatic
-  // 변경을 사용자 스크롤로 오인식하지 않게 한다.
+  // intraday auto-range 적용 함수.
   const runLockedRangeRef = useRef<((bars: ChartBar[], dim: number | undefined) => void) | null>(
     null
   );
@@ -261,7 +259,6 @@ export const PriceChart = ({
     leftEdgeFiredRef.current = false;
   }, [bars]);
 
-  // visibleBars 는 데이터 effect / 비-incremental 재설정 경로에서도 최신값을 참조해야 하므로 ref 로.
   useEffect(() => {
     visibleBarsRef.current = visibleBars;
   }, [visibleBars]);
@@ -303,8 +300,7 @@ export const PriceChart = ({
     syncMarginOverlayRef.current?.();
   }, [leftEdgeStatus]);
 
-  // 차트/시리즈는 config(테마·precision·timeVisible·interactive·intraday·dimBefore) 변경 시에만
-  // 재생성. bars-only 갱신은 아래 데이터 effect가 처리해 사용자 줌 상태를 유지한다.
+  // 차트/시리즈는 config 변경 시에만 재생성. bars-only 갱신은 아래 데이터 effect가 처리해 사용자 줌 상태를 유지한다.
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -451,7 +447,6 @@ export const PriceChart = ({
     // day 250봉/week 52봉/month 12봉 어디서든 화면폭 대비 같은 비율의 빈 공간이 남는다.
     // 렌더 배열은 [ws(marginBars) + real(len)] 이므로 실봉 구간은 logical [marginBars, marginBars+len-1].
     // 여백은 뷰포트 좌측 밖에 남기고 실봉 기준으로만 창을 잡는다.
-    // applyingRangeRef 로 감싸 subscribe 콜백이 programmatic 변경을 되받지 않게 한다.
     const applyVisibleRange = (n: number | null | undefined) => {
       const len = barsRef.current.length;
       if (len === 0) return;
@@ -479,7 +474,6 @@ export const PriceChart = ({
       const status = leftEdgeStatusRef.current;
       const ts = chart.timeScale();
       const r = ts.getVisibleLogicalRange();
-      // 표시 조건 = 트리거 조건과 동형 (실봉 앞 whitespace 슬롯이 뷰에 들어옴).
       const show = status !== "idle" && r !== null && marginBars > 0 && r.from < marginBars;
       if (!show) {
         el.style.display = "none";
@@ -522,7 +516,7 @@ export const PriceChart = ({
       if (len === 0) return;
       userScrolledRef.current = true;
       // barCount 역반영은 EOD 전용 — intraday 는 applyLockedRange 로 창이 고정되어
-      // 봉수 프리셋 개념 자체가 없다. dirty 판정(위)은 뷰 무관.
+      // 봉수 개념 자체가 없다. dirty 판정(위)은 뷰 무관.
       if (intraday) return;
       const marginBars = leftMarginBarsRef.current ?? 0;
       // 좌측 여백 진입 트리거 — 실봉 앞 whitespace 슬롯이 뷰에 들어오면 1회 발화.
@@ -562,8 +556,6 @@ export const PriceChart = ({
     });
     resizeObserver.observe(container);
 
-    // applyLockedRange 를 applyingRangeRef 로 감싸 subscribe 콜백이 userScrolled 로 오인식하지
-    // 않게 한다. 초기 세팅·auto-follow 두 경로가 이 헬퍼를 공유.
     const runLockedRange = (barsForRange: ChartBar[], dim: number | undefined) => {
       applyingRangeRef.current = true;
       applyLockedRange(chart, barsForRange, dim, prevLookbackBarsRef.current);
@@ -618,7 +610,7 @@ export const PriceChart = ({
       // MA 범례는 실제 그려진 series 목록에서 도출 → config effect 안에서 1회 렌더.
       paintMaLegend(maLegendRef.current, maSeriesList, c);
 
-      // 미호버 fallback (최신봉 + 그 등락 기준가) — 콜백 3곳에서 재사용.
+      // 미호버 fallback (최신봉 + 그 등락 기준가).
       const paintLatest = () => {
         const cur = barsRef.current;
         const last = cur.length > 0 ? cur[cur.length - 1] : null;
@@ -853,7 +845,7 @@ export const PriceChart = ({
       }
       if (!intraday && !isLeftExtension) {
         // 툴바 조작(granularity/tab 등) 으로 데이터셋이 통째 갈릴 때 사용자가 지정한 표시 창을
-        // 그대로 재적용. fitContent 로 매번 fit 하면 barCount 프리셋/휠 조작이 무시된다.
+        // 그대로 재적용. fitContent 로 매번 fit 하면 barCount 입력/휠 조작이 무시된다.
         applyRangeRef.current?.(visibleBarsRef.current);
       }
     }
@@ -889,8 +881,7 @@ export const PriceChart = ({
   // 현재 뷰의 초기 visible range 를 재적용. mount 시엔 default(0) 라 skip → config effect
   // 의 initial 경로와 이중 적용되지 않는다. userScrolledRef 도 함께 리셋 — intraday 는
   // auto-follow 재개, EOD 는 barCount 역보고 억제(초기 range 세팅으로 인한 지연 콜백 방어).
-  // dimBefore 는 dimBeforeRef 로 참조 — deps 에 넣으면 지수 전환 등 dim 변경 시 리셋이
-  // 발화되어 뷰포트 유지가 깨진다. 리셋은 오직 사용자의 명시적 버튼 클릭으로만 트리거.
+  // 리셋은 오직 사용자의 명시적 버튼 클릭으로만 트리거.
   useEffect(() => {
     if (resetKey === 0) return;
     userScrolledRef.current = false;
@@ -902,12 +893,12 @@ export const PriceChart = ({
   }, [resetKey]);
 
   // visibleBars prop 변경 → 표시 창 재적용. 데이터 배열은 그대로, 시계축 논리 범위만 이동.
-  // config effect 재실행/데이터 effect 와 별개로 툴바 조작(프리셋·입력) 반영 경로.
+  // config effect 재실행/데이터 effect 와 별개로 툴바 조작(입력) 반영 경로.
   // 휠에서 역산돼 올라간 값(prop === lastReportedRef.current) 은 이미 그 창을 보고 있으니
   // 재적용하면 반올림 오차로 미세하게 튐 → skip.
   // intraday 뷰에서는 applyLockedRange 가 초기 창을 잡고 이후 사용자 조작 존중 —
   // 이 가드가 없으면 EOD→당일 전환 시 visibleBars(N→undefined) 이 여기서 전체 논리 범위로
-  // override 해 applyLockedRange 결과를 덮어썼다.
+  // override 해 applyLockedRange 결과를 덮어쓴다.
   useEffect(() => {
     if (intradayRef.current) return;
     if (visibleBars === lastReportedRef.current) return;

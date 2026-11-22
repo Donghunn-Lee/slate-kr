@@ -8,11 +8,11 @@ import { useRecentVisitedStore } from "@/features/search/useRecentVisitedStore";
 import { useIsMobile } from "@/shared/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
 
-// 접힘 시 max-height. text-caption(모바일 11 / 데스크톱 12, lh 1.4 → ≈16px) + X 버튼 p-1(4px) 로 실제 row 20px.
+// 접힘 시 max-height = 칩 한 행. X 버튼(아이콘 10/12px + p-1.25/p-1)과 이름 버튼(h-6 -my-0.5)이 모두 20px 이다.
 const COLLAPSED_HEIGHT_PX = 20;
 
 // 모바일 펼침 최대 높이. 칩 행(≈20px) + gap-y(4px) 기준 2행 완전 노출(44px) + 3행 상단 ≈8px peek
-// → 스크롤 단서 확보. 실기기 렌더 폰트 메트릭에 따라 미세 조정 여지.
+// → 스크롤 단서 확보.
 const EXPANDED_CAP_MOBILE_PX = 56;
 
 // 칩 이름 버튼은 터치 타깃 24px(h-6)을 20px 행에 -my-0.5 로 겹쳐 놓아 위아래로 2px 씩 행 밖으로 나간다.

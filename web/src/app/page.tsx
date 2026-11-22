@@ -6,7 +6,7 @@ import { OVERSEAS_INDEX_CODES, type OverseasIndexCode } from "@/shared/constants
 import { getIndexDailyPrices } from "@/lib/indices";
 import type { IndexDailySnapshot } from "@/shared/types/quote";
 
-// 지수 상세 페이지와 동일 정책. 해외 EOD는 하루 한 번 갱신.
+// 해외 EOD는 하루 한 번 갱신.
 export const revalidate = 3600;
 
 const fetchOverseasSnapshots = async (): Promise<

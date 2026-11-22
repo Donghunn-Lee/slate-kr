@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolveDomesticVolume } from "./IndexDetailPane";
 
-// 국내 거래량 셀 소스 — 라이브 quote(acml_vol) 우선, 개장 전 창·라이브 부재는 EOD.
 describe("resolveDomesticVolume", () => {
   const eod = { date: "2026-09-15", volume: 287_884_000 };
   const live = { volume: 197_715_000 };

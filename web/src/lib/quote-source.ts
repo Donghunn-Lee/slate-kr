@@ -28,10 +28,10 @@ import { ISCD_BY_INDEX } from "./indices";
 const MULTI_QUOTE_LIMIT = 30; // 멀티 시세 1회 상한 — route 가 같은 값으로 자른다
 
 // marketDiv:
-//   - fetchMultiQuote (watchlist ranking) 는 UN(KRX+NXT 통합) 고정 — 배지 시그널이
-//     없어 통합 vol 유지가 이득.
+//   - fetchMultiQuote (관심종목 · 검색 목록) 는 UN(KRX+NXT 통합) 고정 — 목록에는 KRX/NXT 탭도,
+//     NX 채널 null 로 비NXT 종목을 가르는 판정(isClosedLikeMiss)도 없어 통합 거래량을 쓰는 편이 낫다.
 //   - fetchStockQuote (종목 상세 헤더) 는 route 가 세션·탭별로 J/NX/UN 을 고른다 —
-//     pre·오프아워의 isNxtMiss 판정이 NX 채널의 null(비NXT 종목) 경로에 의존하므로
+//     pre · 오프아워의 클라 live===null 폴백이 NX 채널의 null(비NXT 종목) 경로에 의존하므로
 //     그 세션들은 UN 으로 통합하지 않는다.
 const MARKET_DIV_INTEGRATED = "UN";
 

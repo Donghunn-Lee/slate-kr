@@ -169,7 +169,7 @@ describe("getOverseasIndexTradingDate", () => {
     expect(getOverseasIndexTradingDate("DAX", utc(2026, 7, 26, 12, 0))).toBe("2026-07-24");
   });
 
-  // 마감 후~로컬 자정 사이는 당일 유지 — DB 창·세션 캐시 키가 세션 경계를 넘도록.
+  // 마감 후~로컬 자정 사이는 당일 유지 — 세션 캐시 키가 세션 경계를 넘도록.
   it("SPX 월 04:00 ET (개장 전) → 직전 금요일", () => {
     // 2026-07-27 월 04:00 ET = 08:00 UTC. 개장 전 → 어제(일) 역방향 → 금(7-24).
     expect(getOverseasIndexTradingDate("SPX", utc(2026, 7, 27, 8, 0))).toBe("2026-07-24");
@@ -393,9 +393,6 @@ describe("isOverseasIndexHoliday", () => {
   });
 });
 
-// 해외 4함수의 캘린더 관통 검증. 픽스처는 실전 휴장일:
-//   US 2026-09-07 (Labor Day) closed / JP 2026-09-21 (경로의날)·09-23 (추분) closed(09-22 open) /
-//   CN 2026-10-01~10-08 (국경절 연휴) closed, 10-09 open (실측 미확인 — 캘린더 관통만 검증).
 describe("해외 4함수 캘린더 관통 (F76)", () => {
   const cal: MarketCalendar = {
     US: { "2026-09-07": false },

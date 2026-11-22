@@ -79,10 +79,9 @@ describe("snapshotToQuote", () => {
   });
 });
 
-// NX 축: nx_change 컬럼이 없어 전일 종가(un_close − un_change) 대비로 재산출.
 describe("snapshotToNxQuote", () => {
   it("NXT + nx_close 有 → nx 축 StockQuote (change 는 전일 종가 대비 재산출)", () => {
-    // 실측 9/15: UN 최종 체결 250,500(KRX 애프터) vs NX 종가 250,000. 전일 종가 245,000.
+    // UN 최종 체결 250,500(KRX 애프터) vs NX 종가 250,000. 전일 종가 245,000.
     const q = snapshotToNxQuote(
       mkRow({
         un_close: 250500,
@@ -141,7 +140,7 @@ describe("isSnapshotSession", () => {
 const kst = (y: number, m: number, d: number, h: number, min = 0): Date =>
   new Date(Date.UTC(y, m - 1, d, h - 9, min));
 
-// 조회 키는 마지막 마감일 축 — 응답 date 가 쓰는 거래일 축과 갈라져도 캡처본을 따라간다.
+// 조회 키는 마지막 마감일 축 — 응답 date 가 쓰는 거래일 축과 갈라져도 마감 스냅샷을 따라간다.
 describe("getSnapshotLookupDate", () => {
   it("20:30 after_close → 오늘 (당일 20:10 캡처본)", () => {
     expect(getSnapshotLookupDate(kst(2026, 7, 23, 20, 30))).toBe("2026-07-23");

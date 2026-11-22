@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const toPriceSign = (code: string): PriceSign =>
   code === "3" ? "flat" : code === "1" || code === "2" ? "up" : "down";
 
-// PriceChange 내부 prefix 규칙과 동일 (수정 대신 소수 로직 재현).
+// PriceChange 내부 prefix 규칙과 동일. PriceChange 에는 등락률만 그리는 모드가 없어 모바일 셀용으로 따로 둔다.
 const percentText = (pct: number, sign: PriceSign): string => {
   const prefix = sign === "flat" ? "" : pct > 0 ? "+" : "";
   return `${prefix}${pct.toFixed(2)}%`;

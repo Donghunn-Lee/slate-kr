@@ -1,12 +1,12 @@
 export type PriceSign = "up" | "down" | "flat";
 
-// 시장조치 판정 결과 — 실시세 API의 코드 체계를 그대로 쓴다.
-//   - suspended: 거래정지 (iscd_stat_cls_code=58)
-//   - liquidation: 정리매매 (sltr_yn=Y)
-//   - managed: 관리종목 (mang_issu_cls_code=Y)
-//   - overheated: 단기과열 (iscd_stat_cls_code=59)
-//   - caution / warning / risk: 시장경고 (mrkt_warn_cls_code=01/02/03)
-//   - unavailable: 응답 축소로 판정 근거·시세 부재
+// 시장조치 판정 결과.
+//   - suspended: 거래정지
+//   - liquidation: 정리매매
+//   - managed: 관리종목
+//   - overheated: 단기과열
+//   - caution / warning / risk: 시장경고
+//   - unavailable: 판정 근거 · 시세 부재
 export type MarketActionStatus = {
   kind:
     | "suspended"
@@ -35,10 +35,10 @@ export type StockQuote = LiveQuoteCore & {
 };
 
 export type IndexQuote = LiveQuoteCore & {
-  name: string; // "코스피" | "코스닥" | "코스피200" (호출 측 주입)
+  name: string; // INDEX_LABEL[code] (호출 측 주입)
   advCount: number; // 상승 종목수
   declCount: number; // 하락 종목수
-  // 해외 지수 체결시각(거래소 현지 로컬, 문자열 그대로). 국내·output2 부재(.DJI) 는 null.
+  // 해외 지수 체결시각(거래소 현지 로컬, 문자열 그대로). 국내 지수와 .DJI 는 null.
   time: { date: string; hour: string } | null;
   // 누적 거래량(주). 국내 지수 quote 만 싣는다 — 해외 quote 응답엔 거래량이 없다.
   // 일봉 차트의 당일 합성봉(mergeLiveDayBar) 히스토그램 소스.
@@ -46,7 +46,7 @@ export type IndexQuote = LiveQuoteCore & {
 };
 
 export type IndexDailySnapshot = {
-  indexCode: string; // "KOSPI" | "KOSDAQ" | "KOSPI200"
+  indexCode: string; // IndexCode
   date: string; // 'YYYY-MM-DD'
   open: number;
   high: number;
@@ -54,8 +54,8 @@ export type IndexDailySnapshot = {
   close: number;
   change: number;
   changeRate: number;
-  // KRX ACC_TRDVOL(누적 거래량). 월봉 재샘플 시 resampleToMonthly 는 volume 을 출력에 담지 않으므로
-  // 월봉 스냅샷에서는 결측 — 소비자가 별도 재주입한다 (IndexChart 참조).
+  // resampleToWeekly · resampleToMonthly 는 volume 을 출력에 담지 않으므로
+  // 주봉 · 월봉 스냅샷에서는 결측 — 소비자가 별도 재주입한다 (IndexChart 참조).
   volume?: number;
 };
 
@@ -81,7 +81,7 @@ export type IndexIntradaySnapshot = {
 // volume 은 histogram 오버레이 전용. 값이 있는 봉만 그린다 — 결측 봉은 자연 스킵.
 // basePrice 는 범례 등락 기준가(KRX 기준가 = 전일 15:30 종가). 종목 일봉만 싣는다 —
 // 20:00 마감 캔들의 직전 close 는 헤더 기준가와 어긋나기 때문. 없는 봉(지수·주/월봉·
-// 인트라데이·9/13 이전 일봉)은 직전 봉 close 로 폴백.
+// 인트라데이)은 직전 봉 close 로 폴백.
 export type ChartBar = {
   time: string | number;
   open: number;

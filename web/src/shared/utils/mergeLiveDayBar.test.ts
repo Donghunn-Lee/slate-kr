@@ -119,13 +119,12 @@ describe("mergeLiveDayBar - 무효 quote (OHL=0) 도지 게이트", () => {
     open: 0,
     high: 0,
     low: 0,
-    price: 749.64, // KIS 가 preopen 에 prpr 로 반환하는 전일 종가
+    price: 749.64, // 오프아워 · 개장 전 quote 가 싣는 전일 종가
     volume: 0,
   };
 
   it("EOD 마지막 date === live date · 무효 quote → EOD 유지 (파괴 방지)", () => {
-    // preopen 지수 시나리오: liveDate=어제, EOD 마지막이 어제.
-    // 이전 버그: 무효 quote 의 OHL=0 이 어제 EOD 봉을 덮어써 0 낙하 발생.
+    // preopen 마감 스냅샷 시나리오: liveDate=어제, EOD 마지막이 어제.
     const result = mergeLiveDayBar(eod, invalidQuote, "2026-07-20");
     expect(result).toEqual(eod);
   });

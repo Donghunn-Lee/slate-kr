@@ -24,7 +24,6 @@ type IndexMiniChartProps = {
   // 전일 종가 (IndexSlate 에서 snapshot 첫 봉의 close - change 로 유도).
   // null 이면 무채색 fallback (신규 지수 등 직전 세션 row 부재).
   prevClose: number | null;
-  // useIndexIntraday failed[cellKey] 파생 — bars 는 실패/preopen 모두 [] 이므로 구분 신호 필수.
   failed: boolean;
   // 부모 useIndexIntraday 첫 응답 도착 전 구간. quote 훅이 먼저 도착해도
   // bars=[] 로 "장중 데이터 없음" 플래시가 나지 않도록 여기서 국소 placeholder 로 대체.
@@ -40,7 +39,7 @@ type IndexMiniChartProps = {
 
 // 높이는 갖지 않는다 — 컨테이너를 100% 채우고(autoSize) 높이 결정은 부모
 // (IndexSlate IndexCell 의 차트 영역 클래스) 한 곳에 둔다.
-// 데스크톱 대비 모바일 폰트 잠정 축소 — 반폭 셀에서 축 라벨의 플롯 잠식 최소화.
+// 데스크톱 대비 모바일 폰트 축소 — 반폭 셀에서 축 라벨의 플롯 잠식 최소화.
 const FONT_SIZE_MOBILE = 10;
 
 // 기본 top 0.2 는 플롯 상단 1/5 이 빈 행. 2px 선 절반 + 크로스헤어 마커 반경 4 = 5px 을
