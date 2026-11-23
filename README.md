@@ -158,7 +158,7 @@ page 파일은 전부 Server Component이고, `use client`는 이벤트 · 브�
 - Live에서는 상단 배너의 장애 시뮬레이션으로 가격 API를 지연 · 실패시켜 볼 수 있습니다. 헤더는 저장된 종가에 "일시 지연" 배지를 붙이고, 차트는 그 섹션 안에서만 오류와 다시 시도를 표시합니다.
   <img src="docs/images/demo-banner.png" width="100%" alt="데모 배너 — 장애 시뮬레이션(정상 · 지연 3초 · 실패 응답)">
 
-<sub>코드 · [`stocks/[ticker]/layout.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/app/stocks/%5Bticker%5D/layout.tsx) · [`StockHeader.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/entities/stock/StockHeader.tsx)</sub><br>
+<sub>코드 · [`stocks/[ticker]/layout.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/app/stocks/%5Bticker%5D/layout.tsx) · [`StockHeader.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/entities/stock/StockHeader.tsx)</sub><br>
 <sub>글 · [#037 empty와 error 분리](https://donghunn-lee-blog.vercel.app/blog/slatekr/037/) · [#155 분봉 실패 처리](https://donghunn-lee-blog.vercel.app/blog/slatekr/155/) · [#174 헤더 스트리밍 실측](https://donghunn-lee-blog.vercel.app/blog/slatekr/174/)</sub>
 
 ### 2. 클라이언트 데이터 흐름
@@ -177,7 +177,7 @@ page 파일은 전부 Server Component이고, `use client`는 이벤트 · 브�
 
 </details>
 
-<sub>코드 · [`useStockIntraday.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/features/stock-intraday/useStockIntraday.ts) · [`useStockQuote.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/features/stock-quote/useStockQuote.ts) · [`PriceChart.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/entities/chart/PriceChart.tsx) · [`StockHeaderLivePrice.test.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/entities/stock/StockHeaderLivePrice.test.tsx)</sub><br>
+<sub>코드 · [`useStockIntraday.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/features/stock-intraday/useStockIntraday.ts) · [`useStockQuote.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/features/stock-quote/useStockQuote.ts) · [`PriceChart.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/entities/chart/PriceChart.tsx) · [`StockHeaderLivePrice.test.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/entities/stock/StockHeaderLivePrice.test.tsx)</sub><br>
 <sub>글 · [#140 "실시간" 표기 제거](https://donghunn-lee-blog.vercel.app/blog/slatekr/140/) · [#195 헤더 hydration 불일치](https://donghunn-lee-blog.vercel.app/blog/slatekr/195/)</sub>
 
 ### 3. 서버 캐시
@@ -188,7 +188,7 @@ page 파일은 전부 Server Component이고, `use client`는 이벤트 · 브�
 - 실패 응답은 감지 즉시 캐시에서 지웁니다. 외부 API 장애 때 빈 차트가 캐시 유지 시간 내내 그대로 나가는 경우가 있어 이렇게 바꿨습니다.
 - 캐시는 유지 시간이 지난 뒤 첫 요청에 이전 값을 주고 뒤에서 다시 계산합니다. 방문자가 적으면 매 방문이 그 첫 요청이라 지난 방문 때 값으로 화면이 열렸습니다. 응답에 서버가 값을 만든 시각을 싣고, 유지 시간보다 오래됐으면 3초 뒤 한 번 다시 받습니다.
 
-<sub>코드 · [`session-cache.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/lib/session-cache.ts) · [`index-quotes/route.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/app/api/index-quotes/route.ts) · [`useStaleRefetch.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/shared/hooks/useStaleRefetch.ts)</sub><br>
+<sub>코드 · [`session-cache.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/lib/session-cache.ts) · [`index-quotes/route.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/app/api/index-quotes/route.ts) · [`useStaleRefetch.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/shared/hooks/useStaleRefetch.ts)</sub><br>
 <sub>글 · [#075 실패 응답 캐시 결함](https://donghunn-lee-blog.vercel.app/blog/slatekr/075/) · [#174 선언만 있던 revalidate](https://donghunn-lee-blog.vercel.app/blog/slatekr/174/)</sub>
 
 ### 4. 런타임 검증: AI 공시 요약
@@ -210,7 +210,7 @@ type DisclosureSummaryContent = {
 
 <p align="center"><img src="docs/images/disclosure-summary.png" width="600" alt="AI 공시 요약 — 공시 행 인라인 확장"></p>
 
-<sub>코드 · [`disclosureSummary.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/shared/types/disclosureSummary.ts) · [`disclosure-summary.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/lib/disclosure-summary.ts)</sub><br>
+<sub>코드 · [`disclosureSummary.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/shared/types/disclosureSummary.ts) · [`disclosure-summary.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/lib/disclosure-summary.ts)</sub><br>
 <sub>글 · [#019 에러 분기 설계](https://donghunn-lee-blog.vercel.app/blog/slatekr/019/) · [#081 출력 구조화](https://donghunn-lee-blog.vercel.app/blog/slatekr/081/) · [#168 3.8 승격과 폴백](https://donghunn-lee-blog.vercel.app/blog/slatekr/168/)</sub>
 
 ### 5. 익명 동기화
@@ -221,7 +221,7 @@ type DisclosureSummaryContent = {
 - 관심종목과 메모는 브라우저마다 각각 JSONB 스냅샷 한 행으로 저장합니다. 로그인 없이 쓰기가 열려 있어서 요청 본문은 스키마 검증과 64KB 상한을 거칩니다.
 - 서버 조회에 실패한 상태에서 쓰면 비어 있는 로컬 목록이 서버 목록을 덮어쓸 수 있습니다. 그래서 첫 조회가 끝나기 전에는 편집을 비활성화하고, 조회에 실패하면 쓰지 않은 채 "서버 저장 안 됨" 배지를 띄웁니다. 편집 저장이 실패하면 마지막으로 서버에 저장된 상태로 되돌립니다.
 
-<sub>코드 · [`useWatchlistSync.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/features/watchlist/useWatchlistSync.ts) · [`anon-id.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/lib/anon-id.ts)</sub><br>
+<sub>코드 · [`useWatchlistSync.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/features/watchlist/useWatchlistSync.ts) · [`anon-id.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/lib/anon-id.ts)</sub><br>
 <sub>글 · [#141 로그인 없는 식별과 스냅샷 동기화](https://donghunn-lee-blog.vercel.app/blog/slatekr/141/)</sub>
 
 ### 6. 가상 시세 생성기
@@ -232,7 +232,7 @@ type DisclosureSummaryContent = {
 - **입력은 DART와 시드뿐입니다.** 실제 시세는 쓰지 않습니다. 가격 수준은 공시 재무(배당금 ÷ 시가배당률, 없으면 EPS · BPS)에서 잡고, 그 사이는 종목과 날짜로 정해지는 난수 경로로 잇습니다. 같은 종목 · 같은 시각이면 언제 요청해도 같은 값입니다.
 - **화면 사이의 값이 맞는지 테스트로 고정했습니다.** 일봉 → 분봉 → 현재가를 한 경로에서 파생하고, 동시호가 · 단일가 · 프리/애프터마켓 같은 장 규칙을 재현했습니다. 생성기는 오늘 종가를 미리 알 수 있어서, 아직 오지 않은 시각의 값은 서버가 응답에 싣지 않습니다.
 
-<sub>코드 · [`price-model.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/lib/demo/price-model.ts) · [`universe.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/lib/demo/universe.ts) · [`quote-source.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/lib/quote-source.ts) · [`swap.test.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/lib/demo/swap.test.ts)</sub><br>
+<sub>코드 · [`price-model.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/lib/demo/price-model.ts) · [`universe.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/lib/demo/universe.ts) · [`quote-source.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/lib/quote-source.ts) · [`swap.test.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/lib/demo/swap.test.ts)</sub><br>
 <sub>글 · [#188 시세 약관 조사와 배포 중단](https://donghunn-lee-blog.vercel.app/blog/slatekr/188/) · [#188-2 생성기 명세](https://donghunn-lee-blog.vercel.app/blog/slatekr/188-2/) · [PR #1](https://github.com/Donghunn-Lee/slate-kr/pull/1)</sub>
 
 ## 품질
@@ -243,20 +243,22 @@ type DisclosureSummaryContent = {
 - 모바일에서는 하단 탭 바가 내비게이션을 대신합니다.
   <p align="center"><img src="docs/images/stock-detail-mobile.png" width="240" alt="종목 상세 — 모바일, 하단 탭 바"></p>
 
-성능은 PageSpeed Insights lab 측정값입니다(2026년 11월 16일 정규장 중 측정, 조합당 6회 중앙값(SEO는 마지막 3회), 실사용자 데이터 없음). 수치는 가상 시세 기준입니다. 실시세를 연동하던 시기에는 종목 상세 헤더가 외부 시세 API 등을 기다리는 시간이 로컬 측정에서 약 1.4초였고, 지금은 헤더가 첫 응답과 함께 옵니다.
+성능은 PageSpeed Insights lab 측정값이고, 표의 LCP · CLS는 모두 Core Web Vitals의 good 기준(LCP 2.5초 · CLS 0.1 이하) 안입니다(2026년 11월 정규장 중 측정 — 홈 · 지수 16일, 종목 상세 23일. 조합당 6회 중앙값(홈 · 지수의 SEO는 마지막 3회), 실사용자 데이터 없음). 반응성(INP)은 lab에서 잴 수 없어 TBT를 함께 적었습니다. 수치는 가상 시세 기준입니다. 실시세를 연동하던 시기에는 종목 상세 헤더가 외부 시세 API를 기다렸고, 지금은 헤더가 첫 응답과 함께 옵니다.
 
-| 페이지    | 기기     | 성능 | 접근성 | 권장사항 | SEO | LCP  | CLS   |
-| --------- | -------- | ---- | ------ | -------- | --- | ---- | ----- |
-| 홈        | 모바일   | 99   | 96     | 100      | 100 | 1.1s | 0.002 |
-| 홈        | 데스크톱 | 100  | 96     | 100      | 100 | 0.3s | 0.034 |
-| 종목 상세 | 모바일   | 100  | 100    | 100      | 100 | 0.9s | 0.002 |
-| 종목 상세 | 데스크톱 | 100  | 100    | 100      | 100 | 0.3s | 0.003 |
-| 지수      | 모바일   | 98   | 100    | 100      | 100 | 1.7s | 0.003 |
-| 지수      | 데스크톱 | 100  | 100    | 100      | 100 | 0.4s | 0.025 |
+| 페이지            | 기기     | 성능 | 접근성 | 권장사항 | SEO | LCP  | CLS   | TBT  |
+| ----------------- | -------- | ---- | ------ | -------- | --- | ---- | ----- | ---- |
+| 홈                | 모바일   | 99   | 96     | 100      | 100 | 1.1s | 0.002 | 35ms |
+| 홈                | 데스크톱 | 100  | 96     | 100      | 100 | 0.3s | 0.034 | 35ms |
+| 종목 상세(005930) | 모바일   | 100  | 100    | 100      | 100 | 0.9s | 0.002 | 10ms |
+| 종목 상세(005930) | 데스크톱 | 100  | 100    | 100      | 100 | 0.2s | 0.002 | 0ms  |
+| 지수              | 모바일   | 98   | 100    | 100      | 100 | 1.7s | 0.003 | 75ms |
+| 지수              | 데스크톱 | 100  | 100    | 100      | 100 | 0.4s | 0.025 | 30ms |
 
-회차에 따라 성능이 모바일 95 ~ 100, 데스크톱 91 ~ 100으로 갈리고, 모바일 LCP는 0.9 ~ 1.7초입니다. 모바일 LCP 요소는 세 페이지 모두 첫 방문 안내 카드입니다. 이 카드가 hydration 뒤에 그려져 LCP를 늦추던 것을 서버 HTML에 포함해 고쳤고, 수정 전후 빌드를 번갈아 잰 로컬 측정에서 모바일 성능이 홈 +7 · 종목 상세 +8 · 지수 +3이었습니다. 접근성 96은 캐러셀의 비활성 슬라이드를 일부러 흐리게 한 결과입니다.
+회차에 따라 성능이 모바일 95 ~ 100, 데스크톱 91 ~ 100으로 갈리고, 모바일 LCP는 0.9 ~ 1.7초입니다. 모바일 LCP 요소는 세 페이지 모두 첫 방문 안내 카드입니다. 카드가 hydration 뒤에 그려지며 LCP를 늦추던 것을 서버 HTML에 포함하여 개선했고, 수정 전후 빌드를 번갈아 잰 로컬 측정에서 모바일 성능이 홈 +7 · 종목 상세 +8 · 지수 +3이었습니다. 접근성 96은 캐러셀의 비활성 슬라이드를 디자인 상 흐리게 처리한 영향입니다.
 
-<sub>코드 · [`classifyDisclosure.test.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/shared/utils/classifyDisclosure.test.ts) · [`StockMetrics.test.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/entities/stock/StockMetrics.test.tsx) · [`SearchInput.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/features/search/SearchInput.tsx) · [`BottomTabBar.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/components/layout/BottomTabBar.tsx)</sub><br>
+종목명이 긴 종목에서는 웹 글꼴이 늦게 도착하면 헤더의 요소가 줄을 넘으면서 CLS가 기준을 넘는 회차가 있었습니다(수정 전 정규장 PageSpeed Insights 6회 중 079550 모바일 3회 0.16 · 347740 데스크톱 2회 0.27). 헤더의 줄 구조를 브레이크포인트로 고정해 글자 폭이 바뀌어도 줄 수가 변하지 않게 했습니다. 로컬에서 글꼴을 2초 늦춰 매번 재현되게 한 조건에서 103종목 중 CLS 0.1 초과가 모바일 76 → 0 · 데스크톱 1 → 0이었고, 수정 후 정규장 PageSpeed Insights에서는 같은 두 종목 6회 모두 0.014 이하였습니다.
+
+<sub>코드 · [`classifyDisclosure.test.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/shared/utils/classifyDisclosure.test.ts) · [`StockMetrics.test.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/entities/stock/StockMetrics.test.tsx) · [`SearchInput.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/features/search/SearchInput.tsx) · [`BottomTabBar.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/components/layout/BottomTabBar.tsx)</sub><br>
 <sub>글 · [#087 Vitest 도입](https://donghunn-lee-blog.vercel.app/blog/slatekr/087/)</sub>
 
 ## 알려진 한계
@@ -267,15 +269,8 @@ type DisclosureSummaryContent = {
 
 **성능 · 코드 부채**
 
-- 모바일 성능 수치는 첫 방문 기준입니다. 첫 방문에서는 안내 카드가 LCP 요소이고, 안내를 닫은 재방문에서는 지수 페이지의 LCP 요소가 분봉 응답을 받은 뒤 그려지는 차트 캡션이라 더 늦습니다. 재방문 상태의 PageSpeed Insights 값은 재지 못했습니다.
-- 차트 컴포넌트([`PriceChart.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.2-demo/web/src/entities/chart/PriceChart.tsx))는 순수 로직을 분리한 뒤에도 953줄 단일 클라이언트 컴포넌트입니다. effect · ref 구조 분해는 차트 동작의 회귀를 장중에 검증해야 해서 미뤘습니다.
-
-<details><summary>그 밖의 성능 한계 2건</summary>
-
-- 한글 웹 글꼴은 페이지당 160 ~ 230KB를 받습니다. 로컬 측정에서 한글 글꼴을 빼면 Lighthouse의 모바일 FCP 추정이 홈 기준 2.7초에서 0.9초로 줄었지만, 화면 일관성 때문에 유지했습니다.
-- 종목명이 길어 헤더가 여러 줄로 감기는 종목은 모바일 CLS가 0.17 ~ 0.23 남습니다. 대체 글꼴로 먼저 그려질 때 줄이 더 많이 감겼다가, 웹 글꼴이 적용되면서 헤더가 줄어드는 이동입니다(412px 폭 로컬 측정).
-
-</details>
+- 모바일 성능 수치는 첫 방문 기준입니다. 첫 방문에서는 안내 카드가 LCP 요소이고, 안내를 닫은 뒤에는 지수 페이지의 LCP 요소가 분봉 응답을 받은 뒤 그려지는 차트 캡션이라 더 늦습니다. PageSpeed Insights는 첫 방문만 재므로 로컬 Lighthouse로 Live를 번갈아 측정했고, 안내를 닫은 상태의 LCP가 지수 페이지는 첫 방문보다 0.7초(17%) 늦었고 홈 · 종목 상세는 0.1초 이내로 같았습니다(캐시 없는 상태, 5회 중앙값).
+- 차트 컴포넌트([`PriceChart.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/entities/chart/PriceChart.tsx))는 순수 로직을 분리한 뒤에도 953줄 단일 클라이언트 컴포넌트입니다. effect · ref 구조 분해는 차트 동작의 회귀를 장중에 검증해야 해서 미뤘습니다.
 
 **데이터**
 
