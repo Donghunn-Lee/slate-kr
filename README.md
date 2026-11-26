@@ -15,7 +15,7 @@
 
 </div>
 
-> 시세 · 지수 · 순위는 **가상 데이터**입니다. 2026년 11월 초까지 실시세(KIS OpenAPI)로 운영했지만 국내 시세는 재배포가 허용되지 않아, 재무 · 공시(DART)는 실데이터로 두고 가격 계열만 [결정론적 생성기](#6-가상-시세-생성기)로 대체했습니다. 상단 배너의 장애 시뮬레이션으로 가격 API 실패 · 지연 시의 화면을 직접 볼 수 있습니다.
+> 시세 · 지수 · 순위는 **가상 데이터**입니다. 2026년 11월 초까지 실시세(KIS OpenAPI)로 운영했지만 국내 시세는 재배포가 허용되지 않아, 재무 · 공시(DART)는 실데이터로 두고 가격 계열만 [결정론적 생성기](#6-가상-시세-생성기)로 대체했습니다. 상단 배너 "데모 설정"의 장애 시뮬레이션으로 가격 API 실패 · 지연 시의 화면을 직접 볼 수 있습니다.
 
 ## 주요 화면
 
@@ -155,7 +155,7 @@ page 파일은 전부 Server Component이고, `use client`는 이벤트 · 브�
 - 섹션 상태는 loading · empty · error에 부분 실패를 더해 네 가지로 구분합니다. 부분 실패는 나머지 값은 유지하고 실패한 자리에만 배지를 붙이는 상태입니다.
   <img src="docs/images/partial-failure.png" width="100%" alt="핵심 지표 — 가격 조회 실패 시 PER · PBR · 시가배당률에만 로딩 실패 배지">
 - 여러 종목 · 지수의 가격을 한 번에 조회할 때는 `Promise.allSettled`나 건별 try/catch로 실패를 격리합니다. 그래서 지수 그리드는 실패한 셀만 종가 기준 값으로 바뀌고 나머지는 정상으로 표시됩니다.
-- Live에서는 상단 배너의 장애 시뮬레이션으로 가격 API를 지연 · 실패시켜 볼 수 있습니다. 헤더는 저장된 종가에 "일시 지연" 배지를 붙이고, 차트는 그 섹션 안에서만 오류와 다시 시도를 표시합니다.
+- Live에서는 상단 배너 "데모 설정"의 장애 시뮬레이션으로 가격 API를 지연 · 실패시켜 볼 수 있습니다. 헤더는 저장된 종가에 "일시 지연" 배지를 붙이고, 차트는 그 섹션 안에서만 오류와 다시 시도를 표시합니다.
   <img src="docs/images/demo-banner.png" width="100%" alt="데모 배너 — 장애 시뮬레이션(정상 · 지연 3초 · 실패 응답)">
 
 <sub>코드 · [`stocks/[ticker]/layout.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/app/stocks/%5Bticker%5D/layout.tsx) · [`StockHeader.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/entities/stock/StockHeader.tsx)</sub><br>
@@ -243,7 +243,7 @@ type DisclosureSummaryContent = {
 - 모바일에서는 하단 탭 바가 내비게이션을 대신합니다.
   <p align="center"><img src="docs/images/stock-detail-mobile.png" width="240" alt="종목 상세 — 모바일, 하단 탭 바"></p>
 
-성능은 PageSpeed Insights lab 측정값이고, 표의 LCP · CLS는 모두 Core Web Vitals의 good 기준(LCP 2.5초 · CLS 0.1 이하) 안입니다(2026년 11월 정규장 중 측정 — 홈 · 지수 16일, 종목 상세 23일. 조합당 6회 중앙값(홈 · 지수의 SEO는 마지막 3회), 실사용자 데이터 없음). 반응성(INP)은 lab에서 잴 수 없어 TBT를 함께 적었습니다. 수치는 가상 시세 기준입니다. 실시세를 연동하던 시기에는 종목 상세 헤더가 외부 시세 API를 기다렸고, 지금은 헤더가 첫 응답과 함께 옵니다.
+성능은 PageSpeed Insights lab 측정값이고, 표의 LCP · CLS는 모두 Core Web Vitals의 good 기준(LCP 2.5초 · CLS 0.1 이하) 안입니다(2026년 11월 정규장 중 측정 — 홈 · 지수 16일, 종목 상세 23일. 조합당 6회 중앙값(홈 · 지수의 SEO는 마지막 3회), 실사용자 데이터 없음). 반응성(INP)은 lab에서 잴 수 없어 TBT를 함께 적었습니다. 수치는 가상 시세 기준입니다.
 
 | 페이지            | 기기     | 성능 | 접근성 | 권장사항 | SEO | LCP  | CLS   | TBT  |
 | ----------------- | -------- | ---- | ------ | -------- | --- | ---- | ----- | ---- |
