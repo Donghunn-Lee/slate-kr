@@ -159,7 +159,7 @@ page 파일은 전부 Server Component이고, `use client`는 이벤트 · 브�
   <img src="docs/images/demo-banner.png" width="100%" alt="데모 배너 — 장애 시뮬레이션(정상 · 지연 3초 · 실패 응답)">
 
 <sub>코드 · [`stocks/[ticker]/layout.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/app/stocks/%5Bticker%5D/layout.tsx) · [`StockHeader.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/entities/stock/StockHeader.tsx)</sub><br>
-<sub>글 · [#037 empty와 error 분리](https://donghunn-lee-blog.vercel.app/blog/slatekr/037/) · [#155 분봉 실패 처리](https://donghunn-lee-blog.vercel.app/blog/slatekr/155/) · [#174 헤더 스트리밍 실측](https://donghunn-lee-blog.vercel.app/blog/slatekr/174/)</sub>
+<sub>글 · [#037 empty와 error 분리](https://donghunn-lee-blog.vercel.app/blog/slatekr/037/) · [#155 분봉 실패 처리](https://donghunn-lee-blog.vercel.app/blog/slatekr/155/) · [#174 헤더 스트리밍 실측](https://donghunn-lee-blog.vercel.app/blog/slatekr/174/) · [#191 장애 주입 토글](https://donghunn-lee-blog.vercel.app/blog/slatekr/191/)</sub>
 
 ### 2. 클라이언트 데이터 흐름
 
@@ -256,10 +256,10 @@ type DisclosureSummaryContent = {
 
 회차에 따라 성능이 모바일 95 ~ 100, 데스크톱 91 ~ 100으로 갈리고, 모바일 LCP는 0.9 ~ 1.7초입니다. 모바일 LCP 요소는 세 페이지 모두 첫 방문 안내 카드입니다. 카드가 hydration 뒤에 그려지며 LCP를 늦추던 것을 서버 HTML에 포함하여 개선했고, 수정 전후 빌드를 번갈아 잰 로컬 측정에서 모바일 성능이 홈 +7 · 종목 상세 +8 · 지수 +3이었습니다. 접근성 96은 캐러셀의 비활성 슬라이드를 디자인 상 흐리게 처리한 영향입니다.
 
-종목명이 긴 종목에서는 웹 글꼴이 늦게 도착하면 헤더의 요소가 줄을 넘으면서 CLS가 기준을 넘는 회차가 있었습니다(수정 전 정규장 PageSpeed Insights 6회 중 079550 모바일 3회 0.16 · 347740 데스크톱 2회 0.27). 헤더의 줄 구조를 브레이크포인트로 고정해 글자 폭이 바뀌어도 줄 수가 변하지 않게 했습니다. 로컬에서 글꼴을 2초 늦춰 매번 재현되게 한 조건에서 103종목 중 CLS 0.1 초과가 모바일 76 → 0 · 데스크톱 1 → 0이었고, 수정 후 정규장 PageSpeed Insights에서는 같은 두 종목 6회 모두 0.014 이하였습니다.
+표에 없는 종목 중에는 웹 글꼴이 늦게 도착하면 헤더의 요소가 줄을 넘으면서 CLS가 기준을 넘는 회차가 있었습니다(수정 전 정규장 PageSpeed Insights 6회 중 079550 모바일 3회 0.16 · 347740 데스크톱 2회 0.27). 헤더의 줄 구조를 브레이크포인트로 고정해 글자 폭이 바뀌어도 줄 수가 변하지 않게 했습니다. 로컬에서 글꼴을 2초 늦춰 매번 재현되게 한 조건에서 활성 종목 100개 표본을 포함한 103종목 중 CLS 0.1 초과가 모바일 76 → 0 · 데스크톱 1 → 0이었고, 수정 후 정규장 PageSpeed Insights에서는 같은 두 종목 6회 모두 0.014 이하였습니다.
 
 <sub>코드 · [`classifyDisclosure.test.ts`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/shared/utils/classifyDisclosure.test.ts) · [`StockMetrics.test.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/entities/stock/StockMetrics.test.tsx) · [`SearchInput.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/features/search/SearchInput.tsx) · [`BottomTabBar.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/components/layout/BottomTabBar.tsx)</sub><br>
-<sub>글 · [#087 Vitest 도입](https://donghunn-lee-blog.vercel.app/blog/slatekr/087/)</sub>
+<sub>글 · [#087 Vitest 도입](https://donghunn-lee-blog.vercel.app/blog/slatekr/087/) · [#196 모바일 LCP 재진단](https://donghunn-lee-blog.vercel.app/blog/slatekr/196/) · [#197 글꼴 교체 CLS](https://donghunn-lee-blog.vercel.app/blog/slatekr/197/)</sub>
 
 ## 알려진 한계
 
