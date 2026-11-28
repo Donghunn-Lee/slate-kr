@@ -154,8 +154,8 @@ page 파일은 전부 Server Component이고, `use client`는 이벤트 · 브�
 - 섹션마다 Suspense로 나눠 따로 스트리밍하고, 실패도 그 섹션 안에서만 표시합니다. 헤더 안에서 시세 API를 따로 조회하던 시장조치 배지는 한 번 더 분리해, 그 응답을 3초 늦춘 로컬 프로덕션 빌드에서 헤더 제목 표시가 약 3.4초에서 0.3초로 빨라졌습니다. 가상 시세에는 시장조치가 없어 지금은 이 배지가 표시되지 않습니다.
 - 섹션 상태는 loading · empty · error에 부분 실패를 더해 네 가지로 구분합니다. 부분 실패는 나머지 값은 유지하고 실패한 자리에만 배지를 붙이는 상태입니다.
   <img src="docs/images/partial-failure.png" width="100%" alt="핵심 지표 — 가격 조회 실패 시 PER · PBR · 시가배당률에만 로딩 실패 배지">
-- 여러 종목 · 지수의 가격을 한 번에 조회할 때는 `Promise.allSettled`나 건별 try/catch로 실패를 격리합니다. 그래서 지수 그리드는 실패한 셀만 종가 기준 값으로 바뀌고 나머지는 정상으로 표시됩니다.
-- Live에서는 상단 배너 "데모 설정"의 장애 시뮬레이션으로 가격 API를 지연 · 실패시켜 볼 수 있습니다. 헤더는 저장된 종가에 "일시 지연" 배지를 붙이고, 차트는 그 섹션 안에서만 오류와 다시 시도를 표시합니다.
+- 여러 종목 · 지수의 가격을 한 번에 조회할 때는 `Promise.allSettled`나 건별 try/catch로 실패를 격리합니다. 실시세를 연동하던 시기에는 지수 하나의 조회가 실패하면 그 셀만 종가 기준 값으로 바뀌고 나머지는 정상으로 표시됐습니다.
+- Live에서는 상단 배너 "데모 설정"의 장애 시뮬레이션으로 가격 API를 지연 · 실패시켜 볼 수 있습니다. 실패 응답에서는 헤더가 저장된 종가에 "일시 지연" 배지를 붙이고, 차트 탭의 당일 차트는 그 섹션 안에서만 오류와 다시 시도를 표시합니다.
   <img src="docs/images/demo-banner.png" width="100%" alt="데모 배너 — 장애 시뮬레이션(정상 · 지연 3초 · 실패 응답)">
 
 <sub>코드 · [`stocks/[ticker]/layout.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/app/stocks/%5Bticker%5D/layout.tsx) · [`StockHeader.tsx`](https://github.com/Donghunn-Lee/slate-kr/blob/v1.3-demo/web/src/entities/stock/StockHeader.tsx)</sub><br>
